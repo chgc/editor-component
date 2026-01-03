@@ -3,6 +3,7 @@ import {
   OnInit,
   OnDestroy,
     AfterViewInit,
+    ChangeDetectorRef,
   ViewChild,
   ElementRef,
   HostListener,
@@ -74,6 +75,7 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly isDragging = signal<boolean>(false);
 
   constructor(
+      private cdr: ChangeDetectorRef,
     private editorStateService: EditorStateService,
     private storageService: StorageService,
     private imageHandlerService: ImageHandlerService,
@@ -145,7 +147,9 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
       this.updateCharacterAndWordCount();
 
       this.isInitialized.set(true);
+      this.cdr.detectChanges();
     } catch (error) {
+        this.cdr.detectChanges();
       const message =
         error instanceof Error ? error.message : 'Failed to initialize editor';
       this.error.set(message);
