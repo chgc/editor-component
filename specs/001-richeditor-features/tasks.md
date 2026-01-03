@@ -104,7 +104,7 @@ apps/ng-editor/src/app/
 - [x] T037 [US1] 整合 EditorStateService：編輯器更新時更新狀態信號（content, characterCount）
 - [x] T038 [US1] 實作內容儲存與重新載入：與 StorageService 整合，確保格式保留
 - [x] T039 [P] [US1] 無障礙改進：工具列按鈕加入 ARIA label, role, title attributes
-- [ ] T040 [US1] 驗證快速入門指南可獨立執行（針對 US1 功能）
+- [x] T040 [US1] 驗證快速入門指南可獨立執行（針對 US1 功能）
 
 **檢查點**: User Story 1 完全可用並獨立測試。此時編輯器支援基本文字格式化，可做為 MVP 交付。
 
