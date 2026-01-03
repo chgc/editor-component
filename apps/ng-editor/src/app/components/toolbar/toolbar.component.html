@@ -1,0 +1,134 @@
+<div class="toolbar" [attr.aria-disabled]="!isEditorReady()">
+  <!-- Text Formatting Group -->
+  <div class="toolbar-group">
+    <button
+      class="toolbar-button btn-bold"
+      (click)="toggleBold()"
+      [class.active]="isBoldActive()"
+      [disabled]="!isEditorReady()"
+      aria-label="粗體 (Ctrl+B)"
+      title="粗體"
+    >
+      <span class="toolbar-button-icon">B</span>
+    </button>
+
+    <button
+      class="toolbar-button btn-italic"
+      (click)="toggleItalic()"
+      [class.active]="isItalicActive()"
+      [disabled]="!isEditorReady()"
+      aria-label="斜體 (Ctrl+I)"
+      title="斜體"
+    >
+      <span class="toolbar-button-icon">I</span>
+    </button>
+
+    <button
+      class="toolbar-button btn-underline"
+      (click)="toggleUnderline()"
+      [class.active]="isUnderlineActive()"
+      [disabled]="!isEditorReady()"
+      aria-label="底線 (Ctrl+U)"
+      title="底線"
+    >
+      <span class="toolbar-button-icon">U</span>
+    </button>
+
+    <div class="toolbar-separator"></div>
+
+    <!-- Clear Formatting -->
+    <button
+      class="toolbar-button"
+      (click)="clearFormatting()"
+      [disabled]="!isEditorReady()"
+      aria-label="清除格式"
+      title="清除所有格式"
+    >
+      <span class="toolbar-button-icon">⊘</span>
+    </button>
+  </div>
+
+  <!-- Color & Font Size Group -->
+  <div class="toolbar-group">
+    <app-color-picker
+      [editor]="editor()"
+      [colors]="colors"
+      [currentColor]="getCurrentColor()"
+      (colorSelected)="setColor($event)"
+    ></app-color-picker>
+
+    <app-font-size-picker
+      [editor]="editor()"
+      [fontSizes]="fontSizes"
+      [currentFontSize]="getCurrentFontSize()"
+      (fontSizeSelected)="setFontSize($event)"
+    ></app-font-size-picker>
+
+    <div class="toolbar-separator"></div>
+  </div>
+
+  <!-- Heading & List Group -->
+  <div class="toolbar-group">
+    <select
+      class="toolbar-select"
+      (change)="setHeading($event.target.value as any)"
+      [disabled]="!isEditorReady()"
+      aria-label="標題層級"
+      title="選擇標題層級"
+    >
+      <option value="">正文</option>
+      @for (level of headingLevels; track level) {
+        <option [value]="level" [selected]="isHeadingActive(level)">
+          標題 {{ level }}
+        </option>
+      }
+    </select>
+
+    <button
+      class="toolbar-button"
+      (click)="toggleBulletList()"
+      [class.active]="isBulletListActive()"
+      [disabled]="!isEditorReady()"
+      aria-label="項目符號列表 (Ctrl+Shift+8)"
+      title="項目符號列表"
+    >
+      <span class="toolbar-button-icon">•</span>
+    </button>
+
+    <button
+      class="toolbar-button"
+      (click)="toggleOrderedList()"
+      [class.active]="isOrderedListActive()"
+      [disabled]="!isEditorReady()"
+      aria-label="編號清單 (Ctrl+Shift+7)"
+      title="編號清單"
+    >
+      <span class="toolbar-button-icon">1.</span>
+    </button>
+
+    <div class="toolbar-separator"></div>
+  </div>
+
+  <!-- History Group -->
+  <div class="toolbar-group">
+    <button
+      class="toolbar-button"
+      (click)="undo()"
+      [disabled]="!canUndo()"
+      aria-label="復原 (Ctrl+Z)"
+      title="復原"
+    >
+      <span class="toolbar-button-icon">↶</span>
+    </button>
+
+    <button
+      class="toolbar-button"
+      (click)="redo()"
+      [disabled]="!canRedo()"
+      aria-label="重做 (Ctrl+Y)"
+      title="重做"
+    >
+      <span class="toolbar-button-icon">↷</span>
+    </button>
+  </div>
+</div>

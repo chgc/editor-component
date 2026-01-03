@@ -9,12 +9,14 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
 import { EditorDocument, createEmptyDocument } from '../../models';
 import { EditorStateService } from '../../services/editor-state.service';
 import { StorageService } from '../../services/storage.service';
 import { getEditorExtensions, getEditorProps } from '../../utils/editor-extensions';
 import { getEditorAriaAttributes } from '../../utils/accessibility-helpers';
+import { ToolbarComponent } from '../toolbar/toolbar.component';
 
 /**
  * EditorComponent - Rich text editor with formatting, images, and structured content
@@ -32,6 +34,7 @@ import { getEditorAriaAttributes } from '../../utils/accessibility-helpers';
 @Component({
   selector: 'app-editor',
   standalone: true,
+  imports: [CommonModule, ToolbarComponent],
   templateUrl: './editor.component.html',
   styleUrl: './editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +62,7 @@ export class EditorComponent implements OnInit, OnDestroy {
   readonly isSaving = signal<boolean>(false);
   readonly error = signal<string | null>(null);
   readonly characterCount = signal<number>(0);
+  readonly wordCount = signal<number>(0);
 
   constructor(
     private editorStateService: EditorStateService,
@@ -122,8 +126,8 @@ export class EditorComponent implements OnInit, OnDestroy {
       // Attach to state service
       this.editorStateService.attachEditor(this.editor);
 
-      // Update initial character count
-      this.updateCharacterCount();
+      // Update initial character and word count
+      this.updateCharacterAndWordCount();
 
       this.isInitialized.set(true);
     } catch (error) {
@@ -150,8 +154,8 @@ export class EditorComponent implements OnInit, OnDestroy {
   private onEditorUpdate(editor: Editor): void {
     const content = editor.getJSON() as EditorDocument;
 
-    // Update character count
-    this.updateCharacterCount();
+    // Update character and word count
+    this.updateCharacterAndWordCount();
 
     // Emit content change
     this.contentChange.emit(content);
@@ -256,12 +260,12 @@ export class EditorComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Public method: Clear editor content
+   * Clear editor content
    */
   clearContent(): void {
     if (!this.editor) return;
     this.editor.commands.clearContent();
-    this.updateCharacterCount();
+    this.updateCharacterAndWordCount();
   }
 
   /**
@@ -295,6 +299,13 @@ export class EditorComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Public method: Get word count
+   */
+  getWordCount(): number {
+    return this.wordCount();
+  }
+
+  /**
    * Public method: Destroy editor
    */
   destroy(): void {
@@ -314,5 +325,80 @@ export class EditorComponent implements OnInit, OnDestroy {
    */
   getEditor(): Editor | null {
     return this.editor;
+  }
+
+  /**
+   * Handle toolbar command emission
+   */
+  onToolbarCommand(command: string): void {
+    // Commands are handled by Tiptap chain directly in ToolbarComponent
+    // This method can be used for analytics or additional processing
+  }
+
+  /**
+   * Update character and word count
+   */
+  private updateCharacterAndWordCount(): void {
+    if (!this.editor) return;
+
+    // Character count (including spaces)
+    const json = this.editor.getJSON() as any;
+    const charCount = this.countCharacters(json);
+    this.characterCount.set(charCount);
+
+    // Word count
+    const wordCount = this.countWords(json);
+    this.wordCount.set(wordCount);
+
+    this.characterCountChange.emit(charCount);
+  }
+
+  /**
+   * Count characters in content
+   */
+  private countCharacters(node: any): number {
+    if (!node) return 0;
+
+    let count = 0;
+
+    if (node.type === 'text' && node.text) {
+      count += node.text.length;
+    }
+
+    if (node.content && Array.isArray(node.content)) {
+      count += node.content.reduce((sum: number, child: any) => sum + this.countCharacters(child), 0);
+    }
+
+    return count;
+  }
+
+  /**
+   * Count words in content
+   */
+  private countWords(node: any): number {
+    const text = this.extractText(node);
+    if (!text) return 0;
+
+    const words = text.trim().split(/\s+/);
+    return words.filter((w: string) => w.length > 0).length;
+  }
+
+  /**
+   * Extract plain text from content
+   */
+  private extractText(node: any): string {
+    if (!node) return '';
+
+    let text = '';
+
+    if (node.type === 'text' && node.text) {
+      text += node.text;
+    }
+
+    if (node.content && Array.isArray(node.content)) {
+      text += node.content.map((child: any) => this.extractText(child)).join('');
+    }
+
+    return text;
   }
 }
