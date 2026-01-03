@@ -40,7 +40,7 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const boldButton = page
-      .locator('button[title*="Bold"], button[aria-label*="Bold"]')
+      .locator('button.btn-bold, button[title="粗體"]')
       .first();
 
     // Wait for editor to be visible
@@ -95,7 +95,7 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const italicButton = page
-      .locator('button[title*="Italic"], button[aria-label*="Italic"]')
+      .locator('button.btn-italic, button[title="斜體"]')
       .first();
 
     // Wait for editor
@@ -153,7 +153,7 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const underlineButton = page
-      .locator('button[title*="Underline"], button[aria-label*="Underline"]')
+      .locator('button.btn-underline, button[title="底線"]')
       .first();
 
     // Wait for editor
@@ -212,7 +212,7 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test('T014: Font size selector shows current font size', async ({ page }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const fontSizeSelector = page
-      .locator('select[aria-label*="Font Size"], select[title*="Font Size"]')
+      .locator('select.font-size-select, select[aria-label="字型大小"]')
       .first();
 
     // Wait for editor
@@ -271,7 +271,7 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const headingSelector = page
-      .locator('select[aria-label*="Heading"], select[title*="Heading"]')
+      .locator('select.toolbar-select, select[aria-label="標題層級"]')
       .first();
 
     // Wait for editor
@@ -305,13 +305,13 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const boldButton = page
-      .locator('button[title*="Bold"], button[aria-label*="Bold"]')
+      .locator('button.btn-bold, button[title="粗體"]')
       .first();
     const italicButton = page
-      .locator('button[title*="Italic"], button[aria-label*="Italic"]')
+      .locator('button.btn-italic, button[title="斜體"]')
       .first();
     const underlineButton = page
-      .locator('button[title*="Underline"], button[aria-label*="Underline"]')
+      .locator('button.btn-underline, button[title="底線"]')
       .first();
 
     // Wait for editor
@@ -361,7 +361,7 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test('Toolbar state updates quickly on cursor movement', async ({ page }) => {
     const editorContent = page.locator('.tiptap.editor-content');
     const boldButton = page
-      .locator('button[title*="Bold"], button[aria-label*="Bold"]')
+      .locator('button.btn-bold, button[title="粗體"]')
       .first();
 
     // Wait for editor

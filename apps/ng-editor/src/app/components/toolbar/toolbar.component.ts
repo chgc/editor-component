@@ -3,7 +3,11 @@ import {
   input,
   output,
   effect,
+  signal,
   ChangeDetectionStrategy,
+  inject,
+  DestroyRef,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
@@ -91,6 +95,9 @@ export class ToolbarComponent {
    */
   readonly commandExecuted = output<string>();
 
+  // State tracking - increment this to trigger toolbar state updates
+  private readonly stateVersion = signal(0);
+
   // Button state tracking
   readonly isBoldActive = this.updateButtonState('bold');
   readonly isItalicActive = this.updateButtonState('italic');
@@ -105,18 +112,31 @@ export class ToolbarComponent {
     { type: 'orderedList', label: '編號清單', icon: '1.' },
   ];
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   constructor() {
-    // Re-track button states on editor changes
-    effect(() => {
+    // Setup editor event listeners and trigger state updates
+    effect((onCleanup) => {
       const ed = this.editor();
       if (ed) {
-        // Trigger recomputation of button states and selectors
-        this.isBoldActive();
-        this.isItalicActive();
-        this.isUnderlineActive();
-        this.getCurrentHeadingLevel();
-        this.getCurrentFontSize();
-        this.getCurrentColor();
+        // Register selection update listener
+        const updateState = () => {
+          this.stateVersion.update(v => v + 1);
+          this.cdr.markForCheck(); // Trigger change detection for OnPush
+        };
+
+        ed.on('selectionUpdate', updateState);
+        ed.on('update', updateState);
+
+        // Initial state update
+        this.stateVersion.update(v => v + 1);
+
+        // Cleanup on editor change or component destroy
+        onCleanup(() => {
+          ed.off('selectionUpdate', updateState);
+          ed.off('update', updateState);
+        });
       }
     });
   }
@@ -126,6 +146,8 @@ export class ToolbarComponent {
    */
   private updateButtonState(format: string) {
     return () => {
+      // Depend on stateVersion to trigger recomputation
+      this.stateVersion();
       const ed = this.editor();
       return ed ? ed.isActive(format) : false;
     };
@@ -253,6 +275,8 @@ export class ToolbarComponent {
   }
 
   isBulletListActive(): boolean {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.isActive('bulletList') : false;
   }
@@ -266,6 +290,8 @@ export class ToolbarComponent {
   }
 
   isOrderedListActive(): boolean {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.isActive('orderedList') : false;
   }
@@ -281,6 +307,8 @@ export class ToolbarComponent {
   }
 
   canUndo(): boolean {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.can().undo() : false;
   }
@@ -294,6 +322,8 @@ export class ToolbarComponent {
   }
 
   canRedo(): boolean {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.can().redo() : false;
   }
@@ -316,6 +346,8 @@ export class ToolbarComponent {
    * @returns hex color code (e.g., "#FF0000") or null if default/not set
    */
   getCurrentColor(): string | null {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     if (!ed) return null;
 
@@ -331,6 +363,8 @@ export class ToolbarComponent {
    * @returns font size string (e.g., "14px", "16px") or null if default/not set
    */
   getCurrentFontSize(): string | null {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     if (!ed) return null;
 
@@ -345,6 +379,8 @@ export class ToolbarComponent {
    * @returns heading level (1, 2, or 3) or null if not in heading
    */
   getCurrentHeadingLevel(): HeadingLevel | null {
+    // Depend on stateVersion to trigger recomputation
+    this.stateVersion();
     const ed = this.editor();
     if (!ed) return null;
 

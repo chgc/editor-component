@@ -9,7 +9,10 @@ vi.mock('@angular/core', () => {
     (signal as unknown as { set: (v: T) => void }).set = (v: T) => {
       value = v;
     };
-    return signal as { (): T; set: (v: T) => void };
+    (signal as unknown as { update: (fn: (v: T) => T) => void }).update = (fn: (v: T) => T) => {
+      value = fn(value);
+    };
+    return signal as { (): T; set: (v: T) => void; update: (fn: (v: T) => T) => void };
   };
 
   return {
@@ -22,6 +25,7 @@ vi.mock('@angular/core', () => {
       <T>(target: T) =>
         target,
     ChangeDetectionStrategy: { OnPush: 'OnPush' },
+    signal: mockSignal,
     input: mockSignal,
     output: () => ({ emit: vi.fn<(value: string) => void>() }),
     effect: (fn: () => void) => fn(),
