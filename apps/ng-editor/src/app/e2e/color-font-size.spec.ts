@@ -9,7 +9,7 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
     await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
     
     const editorContent = page.locator('.editor-content');
-    await editorContent.click();
+    await editorContent.last().click();
   });
 
   test('should open color picker', async ({ page }) => {

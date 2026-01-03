@@ -27,8 +27,8 @@ test.describe('Rich Text Editor - Main Page', () => {
 
   test('should focus editor and accept text input', async ({ page }) => {
     const editorContent = page.locator('.editor-content');
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    await editorContent.last().waitFor({ state: 'visible' });
+    await editorContent.last().click();
     
     // Wait for editor to be ready
     await page.waitForTimeout(500);
@@ -45,7 +45,7 @@ test.describe('Rich Text Editor - Main Page', () => {
 
   test('should display character and word count', async ({ page }) => {
     const editorContent = page.locator('.editor-content');
-    await editorContent.click();
+    await editorContent.last().click();
 
     // Type text
     await page.keyboard.type('Hello World');

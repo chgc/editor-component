@@ -29,7 +29,7 @@ test.describe('Rich Text Editor - Image Upload', () => {
 
   test('should show error for large files', async ({ page }) => {
     const editor = page.locator('.editor-content');
-    await editor.click();
+    await editor.last().click();
 
     // Simulate file selection with drag-drop would require more setup
     // This test verifies the upload button exists and is functional

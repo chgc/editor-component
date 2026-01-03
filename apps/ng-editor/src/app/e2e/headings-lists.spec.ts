@@ -9,7 +9,7 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
     
     const editorContent = page.locator('.editor-content');
-    await editorContent.click();
+    await editorContent.last().click();
   });
 
   test('should create heading 1', async ({ page }) => {

@@ -10,7 +10,7 @@ test.describe('Rich Text Editor - Accessibility', () => {
   });
 
   test('should have proper ARIA attributes', async ({ page }) => {
-    const editor = page.locator('.editor-content');
+    const editor = page.locator('.tiptap.editor-content');
     await expect(editor).toHaveAttribute('role', 'textbox');
     await expect(editor).toHaveAttribute('aria-multiline', 'true');
   });
@@ -36,7 +36,7 @@ test.describe('Rich Text Editor - Accessibility', () => {
     const editorContent = page.locator('.editor-content');
 
     // Click to focus editor (more reliable than focus())
-    await editorContent.click();
+    await editorContent.last().click();
 
     // Wait for editor to be ready
     await page.waitForTimeout(500);
