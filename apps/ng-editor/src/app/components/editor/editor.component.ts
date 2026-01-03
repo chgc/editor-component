@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
+import { EditorView } from '@tiptap/pm/view';
 import { EditorDocument, createEmptyDocument } from '../../models';
 import { EditorStateService } from '../../services/editor-state.service';
 import { StorageService } from '../../services/storage.service';
@@ -111,6 +112,7 @@ export class EditorComponent implements OnInit, OnDestroy {
             ...getEditorProps().attributes,
             ...getEditorAriaAttributes(this.editable()),
           },
+          handleKeyDown: (view, event) => this.handleKeyDown(view, event),
         },
         onUpdate: ({ editor }) => {
           this.onEditorUpdate(editor);
@@ -265,6 +267,7 @@ export class EditorComponent implements OnInit, OnDestroy {
             ...getEditorProps().attributes,
             ...getEditorAriaAttributes(this.editable()),
           },
+          handleKeyDown: (view, event) => this.handleKeyDown(view, event),
         },
         onUpdate: ({ editor }) => {
           this.onEditorUpdate(editor);
@@ -469,5 +472,52 @@ export class EditorComponent implements OnInit, OnDestroy {
     }
 
     return text;
+  }
+
+  /**
+   * Handle keyboard shortcuts
+   * Ctrl/Cmd+B: Bold
+   * Ctrl/Cmd+I: Italic
+   * Ctrl/Cmd+U: Underline
+   * Ctrl/Cmd+Z: Undo
+   * Ctrl/Cmd+Shift+Z: Redo
+   */
+  private handleKeyDown(view: EditorView, event: KeyboardEvent): boolean {
+    if (!this.editor) return false;
+
+    const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+    const ctrlKey = isMac ? event.metaKey : event.ctrlKey;
+
+    // Ctrl/Cmd+B - Bold
+    if (ctrlKey && event.key === 'b') {
+      event.preventDefault();
+      return this.editor.commands.toggleBold();
+    }
+
+    // Ctrl/Cmd+I - Italic
+    if (ctrlKey && event.key === 'i') {
+      event.preventDefault();
+      return this.editor.commands.toggleItalic();
+    }
+
+    // Ctrl/Cmd+U - Underline
+    if (ctrlKey && event.key === 'u') {
+      event.preventDefault();
+      return this.editor.commands.toggleUnderline();
+    }
+
+    // Ctrl/Cmd+Z - Undo
+    if (ctrlKey && event.key === 'z' && !event.shiftKey) {
+      event.preventDefault();
+      return this.editor.commands.undo();
+    }
+
+    // Ctrl/Cmd+Shift+Z - Redo
+    if (ctrlKey && event.shiftKey && event.key === 'z') {
+      event.preventDefault();
+      return this.editor.commands.redo();
+    }
+
+    return false;
   }
 }
