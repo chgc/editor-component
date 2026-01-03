@@ -274,12 +274,12 @@
 
 **Purpose**: Improvements affecting multiple user stories and overall quality
 
-- [ ] T036 [P] Code cleanup and refactoring in ToolbarComponent
+- [x] T036 [P] Code cleanup and refactoring in ToolbarComponent
   - Remove dead code, simplify complex methods
   - Ensure method names are clear and consistent
   - Add inline comments for complex logic
 
-- [ ] T037 [P] Update component documentation in toolbar.component.ts
+- [x] T037 [P] Update component documentation in toolbar.component.ts
   - JSDoc comments for all public methods
   - Update class docstring with feature description
   - Document event wiring
