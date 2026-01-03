@@ -1,17 +1,23 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version Change: 1.0.0 → 1.1.0 (MINOR - New principle added)
-Modified Principles: None (all existing principles preserved)
-Added Sections: VII. Model Response Standards (new principle)
+Version Change: 1.1.0 → 1.2.0 (MINOR - New testing principle added)
+Modified Principles: 
+  - VII. Model Response Standards → No changes (renumbered to VII)
+  - NEW: VIII. Comprehensive Testing Requirements (mandatory testing standards)
+Added Sections: 
+  - VIII. Comprehensive Testing Requirements - Defines mandatory unit and E2E testing with >80% coverage requirement
+  - Angular Standards → Testing Requirements - Expanded with E2E and stable selector guidelines
 Removed Sections: None
 Templates Status:
-  ✅ plan-template.md - Verified (no changes needed, content-agnostic to communication style)
-  ✅ spec-template.md - Verified (no changes needed, user-facing content per principle)
-  ✅ tasks-template.md - Verified (communication guidelines applicable to all task documentation)
-  ✅ commands/*.md - Updated (communication style applicable to all agent-facing prompts)
-Follow-up TODOs: None - All principles and communication standards fully specified
-Rationale: Added communication principle to standardize Traditional Chinese with Taiwan terminology and Mermaid diagram usage. This is a new capability addition without breaking existing practices, warranting MINOR version bump.
+  ✅ plan-template.md - Verified (testing standards implicit in quality requirements)
+  ✅ spec-template.md - Verified (acceptance criteria include test validation)
+  ⚠️  tasks-template.md - REQUIRES UPDATE: Tests marked as OPTIONAL should be MANDATORY for user-facing features
+  ✅ commands/*.md - Verified (testing principle applies to all implementations)
+Follow-up TODOs: 
+  - Update tasks-template.md to change "Tests are OPTIONAL" to "Tests are MANDATORY for user-facing features"
+  - Ensure all future user stories include both unit test and E2E test tasks by default
+Rationale: Elevated testing from recommendation to constitutional requirement. All user-facing features must have comprehensive test coverage (unit + E2E) to ensure quality, prevent regressions, and validate design compliance. This is a new mandatory requirement without breaking existing code, warranting MINOR version bump.
 -->
 
 # NgEditor Constitution
@@ -67,6 +73,27 @@ Components MUST be small, focused on single responsibility, and use `ChangeDetec
 
 **Rationale**: 繁體中文與台灣用語提升本地使用者體驗和文件可讀性；英文程式碼維持國際協作標準；Mermaid 圖表格式提供版本控制相容性、易於複用與維護。
 
+### VIII. Comprehensive Testing Requirements (NON-NEGOTIABLE)
+
+All user-facing features MUST have both unit tests and E2E tests. Implementation is NOT considered complete until all tests pass. Tests MUST be written to validate design specifications, not just code coverage.
+
+**Testing Standards**:
+
+- **Unit Tests**: All services, components, and utilities MUST have unit tests with >80% code coverage
+- **E2E Tests**: All user interactions and workflows that can be tested through UI MUST have E2E test cases using Playwright
+- **Test-First Approach**: Tests SHOULD be written before or alongside implementation to ensure testability
+- **Test Maintenance**: Tests MUST be updated when functionality changes and MUST pass before merging
+- **Accessibility Tests**: All UI components MUST include accessibility validation in E2E tests (ARIA attributes, keyboard navigation, screen reader support)
+
+**Test Organization**:
+
+- Unit tests: `<component-name>.spec.ts` colocated with implementation
+- E2E tests: `apps/<app-name>/src/app/e2e/<feature>.spec.ts`
+- Test selectors: Use stable selectors (data-testid, role, aria-label) instead of CSS classes
+- Test independence: Each test MUST be independent and able to run in any order
+
+**Rationale**: Comprehensive testing ensures code quality, prevents regressions, validates design compliance, and enables confident refactoring. E2E tests verify the complete user experience, while unit tests validate individual components. Accessibility testing ensures inclusive design. Without tests, feature implementation is incomplete and unmaintainable.
+
 ## Angular Standards
 
 ### Nx Monorepo Organization
@@ -95,8 +122,12 @@ Components MUST be small, focused on single responsibility, and use `ChangeDetec
 
 - Components MUST be independently testable as per user story boundaries
 - Use Vitest (configured in project) for unit and integration tests
-- Test accessibility requirements (AXE integration recommended)
+- Use Playwright for E2E tests (Desktop Chrome minimum)
+- All user-facing features MUST have both unit tests (>80% coverage) AND E2E tests
+- Test accessibility requirements using AXE integration or Playwright accessibility assertions
+- Tests MUST validate design specifications, not just achieve code coverage
 - Mock external dependencies; avoid testing implementation details
+- Use stable test selectors (data-testid, role, aria-label) instead of CSS classes
 
 ### Performance
 
@@ -152,4 +183,4 @@ This constitution supersedes all other development practices. All code reviews, 
 
 **Template Alignment**: Development artifacts (plan.md, spec.md, tasks.md) generated from `.specify/templates/` MUST align with these principles. Template updates MUST be propagated when constitution changes.
 
-**Version**: 1.1.0 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
+**Version**: 1.2.0 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
