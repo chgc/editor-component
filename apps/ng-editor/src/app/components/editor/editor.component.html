@@ -1,0 +1,38 @@
+<div class="editor-wrapper">
+  <!-- Error display -->
+  @if (error()) {
+    <div class="editor-error-message" role="alert">
+      <strong>錯誤:</strong> {{ error() }}
+      <button (click)="error.set(null)" aria-label="關閉錯誤訊息">×</button>
+    </div>
+  }
+
+  <!-- Editor container -->
+  <div
+    #editorElement
+    class="editor-content"
+    [class.editor-saving]="isSaving()"
+    [class.editor-error]="!!error()"
+    [attr.data-placeholder]="placeholder()"
+    [attr.aria-disabled]="!editable()"
+    role="textbox"
+    [attr.aria-multiline]="true"
+  ></div>
+
+  <!-- Status bar -->
+  <div class="editor-status-bar" *ngIf="isInitialized()">
+    <span class="character-count">
+      字元: <strong>{{ characterCount() }}</strong>
+      @if (maxCharacters()) {
+        / {{ maxCharacters() }}
+      }
+    </span>
+
+    @if (isSaving()) {
+      <span class="save-indicator">
+        <span class="spinner"></span>
+        正在保存...
+      </span>
+    }
+  </div>
+</div>
