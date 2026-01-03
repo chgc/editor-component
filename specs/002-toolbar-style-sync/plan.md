@@ -80,45 +80,48 @@ apps/ng-editor/
 
 **Structure Decision**: Feature affects existing components (ToolbarComponent, EditorComponent, EditorStateService) and toolbar styling. No new components are created. The feature is integrated into the existing editor architecture by extending the toolbar state tracking mechanisms already partially in place.
 
-
 ## Complexity Tracking
 
 > **No violations identified** - All principles from constitution can be met with standard patterns.
 
-| Principle | Compliance | Notes |
-| --- | --- | --- |
-| Standalone components | ✅ Full | ToolbarComponent, EditorComponent already standalone |
-| Signals for state | ✅ Full | Will use `effect()` to react to cursor position changes |
-| Native control flow | ✅ Full | Toolbar template already uses `@if` for conditional rendering |
-| Accessibility (WCAG AA) | ✅ Full | Existing ARIA labels; will enhance for dynamic state |
-| OnPush detection | ✅ Full | Already implemented in both components |
-| TypeScript strict | ✅ Full | Repository uses strict mode |
-| Testing >80% + E2E | ✅ Full | Will add unit tests and E2E tests for cursor tracking |
-| Language/docs | ✅ Full | Comments in English, user docs in Traditional Chinese |
+| Principle               | Compliance | Notes                                                         |
+| ----------------------- | ---------- | ------------------------------------------------------------- |
+| Standalone components   | ✅ Full    | ToolbarComponent, EditorComponent already standalone          |
+| Signals for state       | ✅ Full    | Will use `effect()` to react to cursor position changes       |
+| Native control flow     | ✅ Full    | Toolbar template already uses `@if` for conditional rendering |
+| Accessibility (WCAG AA) | ✅ Full    | Existing ARIA labels; will enhance for dynamic state          |
+| OnPush detection        | ✅ Full    | Already implemented in both components                        |
+| TypeScript strict       | ✅ Full    | Repository uses strict mode                                   |
+| Testing >80% + E2E      | ✅ Full    | Will add unit tests and E2E tests for cursor tracking         |
+| Language/docs           | ✅ Full    | Comments in English, user docs in Traditional Chinese         |
 
 ## Constitution Re-Check (Post-Design)
 
 _GATE: Final verification before Phase 2 implementation_
 
 ### Angular Architecture ✅
+
 - [x] All components are standalone (ToolbarComponent, EditorComponent)
 - [x] No NgModules used
 - [x] Input/output via `input()`/`output()` functions
 - [x] Change detection is OnPush throughout
 
 ### State Management ✅
+
 - [x] FormattingState uses Angular signals
 - [x] State updates via `effect()` pattern
 - [x] No `mutate()` calls in design
 - [x] All signal-based transformations are pure
 
 ### Template Quality ✅
+
 - [x] Native control flow (`@if`, `@for`, `@switch`)
 - [x] Direct class/style bindings (no ngClass/ngStyle)
 - [x] Proper ARIA attribute bindings
 - [x] Accessibility-first approach
 
 ### Accessibility (WCAG AA) ✅
+
 - [x] Keyboard navigation: all buttons Tab-accessible
 - [x] Focus management: buttons can be activated via Space/Enter
 - [x] ARIA: `aria-pressed`, `aria-label` attributes defined
@@ -127,18 +130,21 @@ _GATE: Final verification before Phase 2 implementation_
 - [x] AXE coverage: E2E tests will include accessibility assertions
 
 ### TypeScript Compliance ✅
+
 - [x] Strict mode enabled (repository-wide)
 - [x] No `any` types in data model
 - [x] FormattingState, ToolbarControlState fully typed
 - [x] Public methods have explicit return types
 
 ### Testing Requirements ✅
+
 - [x] Unit tests: >80% coverage planned for ToolbarComponent
 - [x] E2E tests: All user scenarios covered (cursor movement, format highlighting, selector updates)
 - [x] Accessibility tests: Playwright assertions for ARIA attributes, keyboard navigation
 - [x] Test independence: Each test independently verifiable
 
 ### Documentation & Communication ✅
+
 - [x] Technical documentation: English (plan.md, research.md, data-model.md, contracts/)
 - [x] User-facing: Traditional Chinese (quickstart.md)
 - [x] Diagrams: Data flow, state transitions in Mermaid-compatible format

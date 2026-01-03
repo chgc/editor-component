@@ -162,4 +162,280 @@ describe('ToolbarComponent', () => {
     expect(component.canUndo()).toBe(true);
     expect(component.canRedo()).toBe(false);
   });
+
+  // ============ T008: Bold Button State Tests ============
+
+  it('T008: isBoldActive returns true when cursor in bold text', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.setActive('bold');
+    setEditor(component, editor);
+
+    expect(component.isBoldActive()).toBe(true);
+  });
+
+  it('T008: isBoldActive returns false in plain text', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    expect(component.isBoldActive()).toBe(false);
+  });
+
+  it('T008: isBoldActive returns false when editor is null', () => {
+    const component = new ToolbarComponent();
+
+    expect(component.isBoldActive()).toBe(false);
+  });
+
+  // ============ T009: Italic Button State Tests ============
+
+  it('T009: isItalicActive returns true when cursor in italic text', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.setActive('italic');
+    setEditor(component, editor);
+
+    expect(component.isItalicActive()).toBe(true);
+  });
+
+  it('T009: isItalicActive returns false in plain text', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    expect(component.isItalicActive()).toBe(false);
+  });
+
+  it('T009: isItalicActive returns false when editor is null', () => {
+    const component = new ToolbarComponent();
+
+    expect(component.isItalicActive()).toBe(false);
+  });
+
+  // ============ T010: Underline Button State Tests ============
+
+  it('T010: isUnderlineActive returns true when cursor in underlined text', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.setActive('underline');
+    setEditor(component, editor);
+
+    expect(component.isUnderlineActive()).toBe(true);
+  });
+
+  it('T010: isUnderlineActive returns false in plain text', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    expect(component.isUnderlineActive()).toBe(false);
+  });
+
+  it('T010: isUnderlineActive returns false when editor is null', () => {
+    const component = new ToolbarComponent();
+
+    expect(component.isUnderlineActive()).toBe(false);
+  });
+
+  // ============ Additional State Query Tests ============
+
+  it('getCurrentHeadingLevel returns correct level when in heading', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.headingLevel = 2;
+    setEditor(component, editor);
+
+    expect(component.getCurrentHeadingLevel()).toBe(2);
+  });
+
+  it('getCurrentHeadingLevel returns null when not in heading', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    expect(component.getCurrentHeadingLevel()).toBe(null);
+  });
+
+  it('getCurrentHeadingLevel returns null when editor is null', () => {
+    const component = new ToolbarComponent();
+
+    expect(component.getCurrentHeadingLevel()).toBe(null);
+  });
+
+  it('can detect multiple simultaneous formats', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.setActive('bold');
+    editor.setActive('italic');
+    editor.setActive('underline');
+    setEditor(component, editor);
+
+    expect(component.isBoldActive()).toBe(true);
+    expect(component.isItalicActive()).toBe(true);
+    expect(component.isUnderlineActive()).toBe(true);
+  });
+
+  // ============ Additional Coverage for Better Testing ============
+
+  it('toggles list buttons and emits command', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.toggleBulletList();
+    expect(editor.chainStub.toggleBulletList).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith('bulletList');
+
+    emitSpy.mockClear();
+    component.toggleOrderedList();
+    expect(editor.chainStub.toggleOrderedList).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith('orderedList');
+  });
+
+  it('toggles list state correctly', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    editor.setActive('bulletList');
+    expect(component.isBulletListActive()).toBe(true);
+    expect(component.isOrderedListActive()).toBe(false);
+
+    editor.activeFormats.delete('bulletList');
+    editor.setActive('orderedList');
+    expect(component.isBulletListActive()).toBe(false);
+    expect(component.isOrderedListActive()).toBe(true);
+  });
+
+  it('gets editor ready state', () => {
+    const component = new ToolbarComponent();
+    expect(component.isEditorReady()).toBe(false);
+
+    const editor = new EditorStub();
+    setEditor(component, editor);
+    expect(component.isEditorReady()).toBe(true);
+  });
+
+  it('toggles underline and emits command', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.toggleUnderline();
+
+    expect(editor.chainStub.toggleUnderline).toHaveBeenCalled();
+    expect(editor.chainStub.run).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith('underline');
+  });
+
+  it('clears formatting', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.clearFormatting();
+
+    expect(editor.chainStub.clearNodes).toHaveBeenCalled();
+    expect(editor.chainStub.unsetAllMarks).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith('clearFormatting');
+  });
+
+  it('sets and clears heading', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.setHeading(1);
+    expect(editor.chainStub.setHeading).toHaveBeenCalledWith({ level: 1 });
+    expect(emitSpy).toHaveBeenCalledWith('heading:1');
+
+    emitSpy.mockClear();
+    editor.chainStub.setHeading.mockClear();
+
+    component.setHeading(2);
+    expect(editor.chainStub.setHeading).toHaveBeenCalledWith({ level: 2 });
+    expect(emitSpy).toHaveBeenCalledWith('heading:2');
+  });
+
+  it('toggles bullet list with keyboard', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.toggleBulletList();
+    expect(editor.chainStub.toggleBulletList).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith('bulletList');
+  });
+
+  it('handles undo/redo commands', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.undo();
+    expect(editor.chainStub.undo).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith('undo');
+
+    // Redo is not available in the stub by default (returns false from can().redo())
+    // So the redo command should not be executed
+    emitSpy.mockClear();
+    editor.chainStub.redo.mockClear();
+
+    // Try redo when it's disabled - should not emit or call redo
+    component.redo();
+    expect(emitSpy).not.toHaveBeenCalled();
+
+    // Undo should remain available
+    expect(component.canUndo()).toBe(true);
+    expect(component.canRedo()).toBe(false);
+  });
+
+  it('respects editable state for commands', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.isEditable = false;
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.toggleBold();
+    expect(emitSpy).not.toHaveBeenCalled();
+
+    component.setColor('#ff0000');
+    expect(emitSpy).not.toHaveBeenCalled();
+
+    component.setFontSize('20px');
+    expect(emitSpy).not.toHaveBeenCalled();
+
+    component.setHeading(1);
+    expect(emitSpy).not.toHaveBeenCalled();
+
+    component.toggleBulletList();
+    expect(emitSpy).not.toHaveBeenCalled();
+  });
+
+  it('sets color and emits command', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    const emitSpy = vi.spyOn(component.commandExecuted, 'emit');
+
+    component.setColor('#ff0000');
+    expect(editor.chainStub.setColor).toHaveBeenCalledWith('#ff0000');
+    expect(emitSpy).toHaveBeenCalledWith('color:#ff0000');
+  });
 });

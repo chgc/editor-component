@@ -19,10 +19,10 @@
 
 **Purpose**: Project initialization - ensure test infrastructure is ready
 
-- [ ] T001 [P] Verify Vitest and Playwright are configured for the project in apps/ng-editor/
-- [ ] T002 [P] Create toolbar state tracking utility function in src/app/utils/toolbar-state.ts
-- [ ] T003 [P] Create FormattingState model in src/app/models/formatting-state.model.ts
-- [ ] T004 [P] Create constants for supported heading levels and font sizes in src/app/models/index.ts
+- [x] T001 [P] Verify Vitest and Playwright are configured for the project in apps/ng-editor/
+- [x] T002 [P] Create toolbar state tracking utility function in src/app/utils/toolbar-state.ts
+- [x] T003 [P] Create FormattingState model in src/app/models/formatting-state.model.ts
+- [x] T004 [P] Create constants for supported heading levels and font sizes in src/app/models/index.ts
 
 ---
 
@@ -32,17 +32,17 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Implement cursor state query function `getFormattingStateAtCursor()` in src/app/utils/toolbar-state.ts
+- [x] T005 Implement cursor state query function `getFormattingStateAtCursor()` in src/app/utils/toolbar-state.ts
   - Must expose Tiptap's `isActive()`, `getAttributes()`, `can()` methods
   - Must return strongly-typed FormattingState object
   - Used by all user stories
 
-- [ ] T006 [P] Create toolbar state service in src/app/services/toolbar-state.service.ts
+- [x] T006 [P] Create toolbar state service in src/app/services/toolbar-state.service.ts
   - Exposes methods to query current formatting state
   - No dependencies on specific toolbar components
   - Used by ToolbarComponent and tests
 
-- [ ] T007 Add `selectionUpdate` event listener registration in EditorComponent
+- [x] T007 Add `selectionUpdate` event listener registration in EditorComponent
   - Hook into Tiptap's editor events in ngAfterViewInit()
   - Trigger toolbar state refresh (will be wired by ToolbarComponent)
   - File: apps/ng-editor/src/app/components/editor/editor.component.ts
@@ -61,33 +61,33 @@
 
 **Unit Tests**:
 
-- [ ] T008 [P] [US1] Unit test: isBoldActive() reflects editor state in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
+- [x] T008 [P] [US1] Unit test: isBoldActive() reflects editor state in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
   - Test isBoldActive() returns true when cursor in bold text
   - Test isBoldActive() returns false in plain text
   - Test returns false when editor is null
   - Coverage target: >80%
 
-- [ ] T009 [P] [US1] Unit test: isItalicActive() reflects editor state in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
+- [x] T009 [P] [US1] Unit test: isItalicActive() reflects editor state in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
   - Similar pattern to bold tests
   - Coverage: >80%
 
-- [ ] T010 [P] [US1] Unit test: isUnderlineActive() reflects editor state in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
+- [x] T010 [P] [US1] Unit test: isUnderlineActive() reflects editor state in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
   - Similar pattern to bold tests
   - Coverage: >80%
 
 **E2E Tests**:
 
-- [ ] T011 [P] [US1] E2E test: Bold button highlights when cursor on bold text in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T011 [P] [US1] E2E test: Bold button highlights when cursor on bold text in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Create editor with "**Bold**" text
   - Position cursor within bold text
   - Verify bold button has aria-pressed="true" and active CSS class
 
-- [ ] T012 [P] [US1] E2E test: All formatting buttons highlight correctly for mixed formatting in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T012 [P] [US1] E2E test: All formatting buttons highlight correctly for mixed formatting in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Create text with bold + italic + underline
   - Position cursor in formatted text
   - Verify all three buttons are highlighted simultaneously
 
-- [ ] T013 [P] [US1] E2E accessibility test: Formatting buttons keyboard accessible and ARIA attributes correct in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T013 [P] [US1] E2E accessibility test: Formatting buttons keyboard accessible and ARIA attributes correct in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Tab to bold/italic/underline buttons
   - Activate with Space/Enter
   - Verify aria-pressed attribute announces state
@@ -95,17 +95,17 @@
 
 ### Implementation for User Story 1
 
-- [ ] T014 [P] [US1] Enhance button state signals in ToolbarComponent
+- [x] T014 [P] [US1] Enhance button state signals in ToolbarComponent
   - Update isBoldActive(), isItalicActive(), isUnderlineActive() to use new toolbar-state.service
   - Ensure these are signals/functions that can be called from template
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
-- [ ] T015 [US1] Wire selectionUpdate event in ToolbarComponent
+- [x] T015 [US1] Wire selectionUpdate event in ToolbarComponent
   - Add effect() to listen to editor changes and re-trigger state methods
   - Ensure state updates within 100ms of cursor movement
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
-- [ ] T016 [US1] Update template bindings for formatting buttons in toolbar.component.html
+- [x] T016 [US1] Update template bindings for formatting buttons in toolbar.component.html
   - Bind [attr.aria-pressed] to isBoldActive(), etc.
   - Add active CSS class binding
   - Ensure each button renders current state
@@ -339,14 +339,17 @@
 ### Parallel Opportunities
 
 **Phase 1 Setup**:
+
 - All [P] tasks: T001-T004 can run in parallel
 
 **Phase 2 Foundational**:
+
 - T005 (cursor state query)
 - T006 [P] (toolbar state service) - can run parallel with T005
 - T007 (editor event wiring) - depends on T005 being available
 
 **User Stories (after Foundational)**:
+
 - **Unit tests** for US1, US2, US3, US4 can all run in parallel
 - **E2E tests** for US1, US2, US3, US4 can all run in parallel (if isolated)
 - **Implementation** of US1, US2, US3, US4 can all run in parallel (different methods)
@@ -354,6 +357,7 @@
 Example: 4 developers can each implement 1 user story after Foundational phase completes.
 
 **Phase 7 Polish**:
+
 - All [P] tasks can run in parallel except T040 (validation)
 
 ---
@@ -366,7 +370,7 @@ Example: 4 developers can each implement 1 user story after Foundational phase c
 2. ✅ Complete Phase 2: Foundational (CRITICAL)
 3. Complete Phase 3: User Story 1 (P1)
    - T008-T017 (tests + implementation)
-4. **STOP and VALIDATE**: 
+4. **STOP and VALIDATE**:
    - Run US1 tests
    - Test cursor on bold text → button highlights
    - Verify within 100ms

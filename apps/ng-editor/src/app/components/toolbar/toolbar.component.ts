@@ -265,4 +265,20 @@ export class ToolbarComponent {
     const marks = ed.getAttributes('textStyle');
     return (marks?.['fontSize'] as string) || null;
   }
+
+  /**
+   * Get current heading level (1-3) or null if not in heading
+   */
+  getCurrentHeadingLevel(): HeadingLevel | null {
+    const ed = this.editor();
+    if (!ed) return null;
+
+    for (const level of [1, 2, 3] as const) {
+      if (ed.isActive('heading', { level })) {
+        return level as HeadingLevel;
+      }
+    }
+
+    return null;
+  }
 }

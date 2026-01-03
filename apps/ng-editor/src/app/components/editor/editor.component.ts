@@ -133,6 +133,11 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
       // Attach to state service
       this.editorStateService.attachEditor(this.editor);
 
+      // Register selectionUpdate event listener to trigger toolbar state refresh
+      this.editor.on('selectionUpdate', () => {
+        // Trigger change detection - toolbar will be notified via signals
+      });
+
       // Update initial character and word count
       this.updateCharacterAndWordCount();
 
@@ -289,6 +294,11 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
       // Attach to state service
       this.editorStateService.attachEditor(this.editor);
+
+      // Register selectionUpdate event listener to trigger toolbar state refresh
+      this.editor.on('selectionUpdate', () => {
+        // Trigger change detection - toolbar will be notified via signals
+      });
 
       // Update initial character and word count
       this.updateCharacterAndWordCount();

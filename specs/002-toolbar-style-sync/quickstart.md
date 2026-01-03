@@ -12,7 +12,7 @@ This guide helps developers quickly understand and implement the feature.
 
 當使用者在編輯器中移動游標或選擇文字時，工具列會即時顯示當前適用的格式狀態。例如，當游標移動到粗體文字上時，粗體按鈕會自動醒目提示。
 
-*(When the user moves the cursor or selects text in the editor, the toolbar immediately displays the current formatting state. For example, when the cursor moves onto bold text, the bold button automatically highlights.)*
+_(When the user moves the cursor or selects text in the editor, the toolbar immediately displays the current formatting state. For example, when the cursor moves onto bold text, the bold button automatically highlights.)_
 
 ---
 
@@ -21,11 +21,13 @@ This guide helps developers quickly understand and implement the feature.
 ### ToolbarComponent (`apps/ng-editor/src/app/components/toolbar/`)
 
 **Current State**:
+
 - Has basic formatting buttons
 - Buttons have "active" state methods like `isBoldActive()`
 - Only updates state when user clicks a button
 
 **New State**:
+
 - Active state methods now react to cursor position via Angular `effect()`
 - Heading selector shows current heading level
 - Font size selector shows current font size
@@ -33,6 +35,7 @@ This guide helps developers quickly understand and implement the feature.
 - All state updates automatically on `selectionUpdate` event
 
 **Key Changes**:
+
 ```typescript
 // Already exists - extend pattern
 readonly isBoldActive = () => this.editor()?.isActive('bold') || false;
@@ -79,6 +82,7 @@ constructor() {
 ### EditorComponent (minimal changes)
 
 **Current State**:
+
 - Passes editor instance to toolbar as input
 - No special cursor tracking needed
 
@@ -96,7 +100,7 @@ Add methods to track heading level, font size, and color:
 getCurrentHeadingLevel(): 1 | 2 | 3 | null {
   const ed = this.editor();
   if (!ed) return null;
-  
+
   for (const level of this.headingLevels) {
     if (ed.isActive('heading', { level })) {
       return level;
@@ -108,7 +112,7 @@ getCurrentHeadingLevel(): 1 | 2 | 3 | null {
 getCurrentFontSize(): string | null {
   const ed = this.editor();
   if (!ed) return null;
-  
+
   const marks = ed.getAttributes('textStyle');
   return (marks?.fontSize as string) || null;
 }
@@ -116,7 +120,7 @@ getCurrentFontSize(): string | null {
 getCurrentColor(): string | null {
   const ed = this.editor();
   if (!ed) return null;
-  
+
   const marks = ed.getAttributes('textStyle');
   return (marks?.color as string) || null;
 }
@@ -143,7 +147,7 @@ constructor() {
 }
 ```
 
-*Note*: This might already be partially implemented. Verify by checking if buttons update when cursor moves.
+_Note_: This might already be partially implemented. Verify by checking if buttons update when cursor moves.
 
 ### Step 3: Update template bindings
 
@@ -151,10 +155,7 @@ Modify `toolbar.component.html` to bind selectors to state methods:
 
 ```html
 <!-- Replace existing heading selector with: -->
-<select 
-  [value]="toolbar.getCurrentHeadingLevel() || ''"
-  (change)="toolbar.onHeadingChange($event)"
-  aria-label="Heading level">
+<select [value]="toolbar.getCurrentHeadingLevel() || ''" (change)="toolbar.onHeadingChange($event)" aria-label="Heading level">
   <option value="">Normal</option>
   <option value="1">H1</option>
   <option value="2">H2</option>
@@ -162,10 +163,7 @@ Modify `toolbar.component.html` to bind selectors to state methods:
 </select>
 
 <!-- Similar for font size -->
-<select 
-  [value]="toolbar.getCurrentFontSize() || ''"
-  (change)="toolbar.setFontSize($event.target.value)"
-  aria-label="Font size">
+<select [value]="toolbar.getCurrentFontSize() || ''" (change)="toolbar.setFontSize($event.target.value)" aria-label="Font size">
   <option value="">Default</option>
   <option value="14px">14px</option>
   <option value="16px">16px</option>
@@ -204,19 +202,19 @@ describe('ToolbarComponent - State Tracking', () => {
 test('toolbar highlights bold button when cursor on bold text', async ({ page }) => {
   // Setup: page with editor
   await page.goto('http://localhost:4200');
-  
+
   // Create bold text
   const editor = page.locator('[contenteditable]');
   await editor.click();
   await editor.type('Hello ');
-  
+
   // Select word
   await page.keyboard.press('Control+A');
   await page.keyboard.press('Control+B');
-  
+
   // Move cursor into bold
   await page.keyboard.press('ArrowEnd');
-  
+
   // Verify button is highlighted
   const boldButton = page.locator('button[aria-label="Bold"]');
   await expect(boldButton).toHaveAttribute('aria-pressed', 'true');
@@ -229,7 +227,7 @@ test('toolbar highlights bold button when cursor on bold text', async ({ page })
 ## Testing Checklist
 
 - [ ] Bold button highlights when cursor on bold text
-- [ ] Italic button highlights when cursor on italic text  
+- [ ] Italic button highlights when cursor on italic text
 - [ ] Underline button highlights when cursor on underlined text
 - [ ] All three can be highlighted simultaneously
 - [ ] Heading selector shows current level (H1/H2/H3)
@@ -253,7 +251,7 @@ test('toolbar highlights bold button when cursor on bold text', async ({ page })
 
 2. **`apps/ng-editor/src/app/components/toolbar/toolbar.component.html`**
    - Update heading selector binding
-   - Update font size selector binding  
+   - Update font size selector binding
    - Verify color picker binding
 
 3. **`apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts`**
@@ -296,7 +294,8 @@ Buttons highlight, selectors update, color picker reflects state
 
 **Cause**: Event listener not wired, or effect() not triggering
 
-**Solution**: 
+**Solution**:
+
 1. Check if `editor.on('selectionUpdate', ...)` is registered
 2. Verify effect() has editor as dependency
 3. Check browser console for errors
@@ -306,6 +305,7 @@ Buttons highlight, selectors update, color picker reflects state
 **Cause**: `getCurrentHeadingLevel()` logic error
 
 **Solution**:
+
 1. Add console.log to verify `editor.isActive('heading', { level })`
 2. Check that Tiptap's heading extension is configured correctly
 3. Test with simple editor content (e.g., just "# Heading")
@@ -315,6 +315,7 @@ Buttons highlight, selectors update, color picker reflects state
 **Cause**: Mark attributes not being read correctly
 
 **Solution**:
+
 1. Check that TextStyle extension is loaded
 2. Verify `editor.getAttributes('textStyle')` returns an object
 3. Test by manually setting font size and checking attributes
@@ -336,6 +337,7 @@ No optimization needed unless profiling shows issues.
 ## Success Criteria
 
 ✅ Feature is complete when:
+
 1. Toolbar buttons highlight when cursor is on formatted text
 2. Heading/font size/color selectors show current values
 3. All state updates within 100ms of cursor movement

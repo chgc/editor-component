@@ -5,3 +5,4 @@
 
 export * from './editor-content.model';
 export * from './formatting.model';
+export * from './formatting-state.model';

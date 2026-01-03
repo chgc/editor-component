@@ -44,16 +44,19 @@ const canRedo: boolean = editor.can().redo();
 ```
 
 **Guarantees from Tiptap**:
+
 - `isActive(format)` returns true if the mark/node exists at current cursor position
 - `getAttributes(markName)` returns object with all current mark attributes, or empty object if mark not applied
 - `can().undo()` and `can().redo()` return true if operation is available
 
 **Return Types**:
+
 - `isActive()`: `boolean`
 - `getAttributes()`: `Record<string, any>`
 - `can().undo()`, `can().redo()`: `boolean`
 
 **Timing**:
+
 - All calls are synchronous
 - Results reflect the state at cursor's current position
 - Results update immediately after cursor movement or content change
@@ -85,12 +88,14 @@ editor.on('update', ({ editor }) => {
 ```
 
 **Guarantees**:
+
 - Event fires after cursor position changes
 - Event fires after content is modified
 - State queries are valid immediately after event fires
 - Multiple events may fire in quick succession (debounce in caller if needed)
 
 **Frequency**:
+
 - ~1 event per cursor movement keystroke
 - Up to 10-20/second for fast mouse movement
 - Should not cause performance issues if handler is lightweight
@@ -122,6 +127,7 @@ export class ToolbarComponent {
 ```
 
 **Guarantees**:
+
 - All return values are up-to-date with current editor state
 - Values are `null` or `false` when no formatting is applied
 - Values are boolean or string type (typed, no implicit truthy/falsy)
@@ -148,15 +154,11 @@ export class ToolbarComponent {
 **Bold Button Binding**:
 
 ```html
-<button 
-  (click)="toolbar.toggleBold()"
-  [attr.aria-pressed]="toolbar.isBoldActive()"
-  [class.active]="toolbar.isBoldActive()">
-  Bold
-</button>
+<button (click)="toolbar.toggleBold()" [attr.aria-pressed]="toolbar.isBoldActive()" [class.active]="toolbar.isBoldActive()">Bold</button>
 ```
 
 **Expectations**:
+
 - Button class includes `.active` when `isBoldActive()` returns true
 - `aria-pressed` attribute is "true" or "false" string
 - Button is always clickable (no disabled state during active)
@@ -173,6 +175,7 @@ export class ToolbarComponent {
 ```
 
 **Expectations**:
+
 - If in H2, `<option value="2">` is selected
 - If not in heading, `<option value="">` is selected
 - Selector always renders the correct option as selected
@@ -191,6 +194,7 @@ export class ToolbarComponent {
 ```
 
 **Expectations**:
+
 - Selector value matches one of the available options
 - Empty value shown for default font size
 - Selector updates immediately when cursor moves to different font size
@@ -198,13 +202,11 @@ export class ToolbarComponent {
 **Color Picker Binding**:
 
 ```html
-<app-color-picker 
-  [color]="toolbar.getCurrentColor()"
-  (colorSelect)="toolbar.setColor($event)">
-</app-color-picker>
+<app-color-picker [color]="toolbar.getCurrentColor()" (colorSelect)="toolbar.setColor($event)"> </app-color-picker>
 ```
 
 **Expectations**:
+
 - ColorPickerComponent shows current color as selected
 - Returns null/empty string for default (no color)
 - Color is valid hex format (#RRGGBB)
@@ -227,12 +229,14 @@ toggleBold(): void {
 ```
 
 **Guarantees**:
+
 - After command executes, `editor.isActive('bold')` will flip
-- Command is chainable with `.run()` 
+- Command is chainable with `.run()`
 - Command maintains focus in editor
 - `selectionUpdate` event will fire, toolbar state will update
 
 **Pattern**: All format commands follow this pattern:
+
 - Get editor instance
 - Check editability
 - Execute via chain + run()
@@ -246,6 +250,7 @@ toggleBold(): void {
 ### Contract: Toolbar and editor state are always in sync
 
 **Invariant**: After any user action in toolbar or editor, within 20ms:
+
 - `toolbar.isBoldActive()` accurately reflects `editor.isActive('bold')`
 - `toolbar.getCurrentFontSize()` matches applied font size
 - All other state methods return accurate values
@@ -273,6 +278,7 @@ User sees button highlighted (within ~10ms)
 ```
 
 **Failure Case**: If toolbar state is out of sync:
+
 1. This indicates a bug in event wiring
 2. Manually calling toolbar state methods on next cursor movement will correct it
 3. No state is persisted incorrectly (editing continues to work)
@@ -292,11 +298,7 @@ User sees button highlighted (within ~10ms)
 <button [attr.aria-pressed]="toolbar.isUnderlineActive()">Underline</button>
 
 <!-- List buttons -->
-<button 
-  [attr.aria-pressed]="toolbar.isBulletListActive()"
-  aria-label="Bullet list">
-  • List
-</button>
+<button [attr.aria-pressed]="toolbar.isBulletListActive()" aria-label="Bullet list">• List</button>
 
 <!-- Controls with state -->
 <select aria-label="Heading level">
@@ -305,13 +307,11 @@ User sees button highlighted (within ~10ms)
 </select>
 
 <!-- Color picker -->
-<app-color-picker 
-  [color]="toolbar.getCurrentColor()"
-  aria-label="Text color">
-</app-color-picker>
+<app-color-picker [color]="toolbar.getCurrentColor()" aria-label="Text color"> </app-color-picker>
 ```
 
 **Guarantees**:
+
 - `aria-pressed` accurately reflects button active state
 - Screen readers announce state changes
 - Keyboard navigation works on all controls
@@ -324,6 +324,7 @@ User sees button highlighted (within ~10ms)
 ### Contract: Invalid states are handled gracefully
 
 **Null Editor**:
+
 ```typescript
 // editor input may be null before initialization
 if (!editor) {
@@ -332,6 +333,7 @@ if (!editor) {
 ```
 
 **Read-Only Editor**:
+
 ```typescript
 // State queries work even in read-only mode
 const isBold = editor.isActive('bold'); // ✅ Works
@@ -345,6 +347,7 @@ toggleBold() {
 ```
 
 **Invalid Mark Attributes**:
+
 ```typescript
 // getAttributes returns empty object if mark not applied
 const marks = editor.getAttributes('textStyle');
@@ -358,6 +361,7 @@ const color = marks.color || null; // ✅ Safely defaults to null
 ### Contract: State queries and updates meet performance targets
 
 **Query Performance**:
+
 - Single `isActive()` check: <0.5ms
 - `getAttributes()` lookup: <0.5ms
 - Full state refresh (all checks): <5ms
@@ -365,11 +369,13 @@ const color = marks.color || null; // ✅ Safely defaults to null
 - **Total**: ~10ms, well under 100ms target
 
 **Event Frequency**:
+
 - `selectionUpdate` fires ~1-20 times/second
 - Toolbar's `effect()` handler completes in <5ms
 - No performance degradation with rapid cursor movement
 
 **Memory**:
+
 - FormattingState object: ~200 bytes
 - No memory leaks (event listeners cleaned on destroy)
 
@@ -380,6 +386,7 @@ const color = marks.color || null; // ✅ Safely defaults to null
 ### Contract: Features are testable via these APIs
 
 **Unit Test Pattern**:
+
 ```typescript
 it('should highlight bold button when text is bold', () => {
   // Setup: editor with bold text
@@ -392,6 +399,7 @@ it('should highlight bold button when text is bold', () => {
 ```
 
 **E2E Test Pattern**:
+
 ```typescript
 it('should update toolbar when cursor moves to bold text', async () => {
   // User action: position cursor in bold text
@@ -409,6 +417,7 @@ it('should update toolbar when cursor moves to bold text', async () => {
 ## Summary
 
 This contract document defines:
+
 1. ✅ How toolbar queries editor state (Tiptap API)
 2. ✅ How editor notifies toolbar of changes (events)
 3. ✅ What toolbar state signals guarantee (accuracy, type safety)
