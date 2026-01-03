@@ -63,9 +63,7 @@ export interface AriaAttributes {
 /**
  * Get ARIA attributes for editor content area
  */
-export function getEditorAriaAttributes(
-  isEditable = true,
-): AriaAttributes {
+export function getEditorAriaAttributes(isEditable = true): AriaAttributes {
   return {
     role: 'textbox',
     'aria-label': '豐富文字編輯器',
