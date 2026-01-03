@@ -1,29 +1,27 @@
+import { CommonModule } from '@angular/common';
 import {
-  Component,
-  OnInit,
-  OnDestroy,
   AfterViewInit,
-  ChangeDetectorRef,
-  ViewChild,
+  ChangeDetectionStrategy,
+  Component,
   ElementRef,
-  HostListener,
+  OnDestroy,
+  ViewChild,
   input,
+  inject,
   output,
   signal,
-  ChangeDetectionStrategy,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
 import { EditorView } from '@tiptap/pm/view';
 import { EditorDocument, createEmptyDocument } from '../../models';
 import { EditorStateService } from '../../services/editor-state.service';
-import { StorageService } from '../../services/storage.service';
 import { ImageHandlerService } from '../../services/image-handler.service';
+import { StorageService } from '../../services/storage.service';
+import { getEditorAriaAttributes } from '../../utils/accessibility-helpers';
 import {
   getEditorExtensions,
   getEditorProps,
 } from '../../utils/editor-extensions';
-import { getEditorAriaAttributes } from '../../utils/accessibility-helpers';
 import { ToolbarComponent } from '../toolbar/toolbar.component';
 
 /**
@@ -47,7 +45,7 @@ import { ToolbarComponent } from '../toolbar/toolbar.component';
   styleUrl: './editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
+export class EditorComponent implements AfterViewInit, OnDestroy {
   @ViewChild('editorElement', { static: false })
   editorElement!: ElementRef<HTMLDivElement>;
 
@@ -74,16 +72,9 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly wordCount = signal<number>(0);
   readonly isDragging = signal<boolean>(false);
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private editorStateService: EditorStateService,
-    private storageService: StorageService,
-    private imageHandlerService: ImageHandlerService,
-  ) {}
-
-  ngOnInit(): void {
-    // Initialization moved to ngAfterViewInit
-  }
+  private readonly editorStateService = inject(EditorStateService);
+  private readonly storageService = inject(StorageService);
+  private readonly imageHandlerService = inject(ImageHandlerService);
 
   ngAfterViewInit(): void {
     this.initializeEditor();
@@ -105,10 +96,9 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
     try {
       // Determine initial content
       let initialContent = this.initialContent();
-
-      if (!initialContent && this.documentId()) {
-        // Try to load from storage
-        this.loadDocumentFromStorage(this.documentId()!);
+      const documentId = this.documentId();
+      if (!initialContent && documentId) {
+        this.loadDocumentFromStorage(documentId);
         return;
       }
 
@@ -147,9 +137,7 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
       this.updateCharacterAndWordCount();
 
       this.isInitialized.set(true);
-      this.cdr.detectChanges();
     } catch (error) {
-      this.cdr.detectChanges();
       const message =
         error instanceof Error ? error.message : 'Failed to initialize editor';
       this.error.set(message);
@@ -341,7 +329,7 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
   /**
    * Public method: Set editor content
    */
-  setContent(content: EditorDocument | any, emitUpdate: boolean = true): void {
+  setContent(content: EditorDocument | any, emitUpdate = true): void {
     if (!this.editor) return;
 
     this.editor.commands.setContent(content);

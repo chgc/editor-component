@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import * as path from 'path';
 
 test.describe('Rich Text Editor - Image Upload', () => {
   test.beforeEach(async ({ page }) => {

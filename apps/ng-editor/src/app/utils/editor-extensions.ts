@@ -10,6 +10,7 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Image } from '@tiptap/extension-image';
+import { FontSize } from '../extensions/font-size.extension';
 
 /**
  * Create editor extensions array with all required functionality
@@ -24,6 +25,9 @@ export function getEditorExtensions() {
 
     // Text styling base (required for Color and Highlight)
     TextStyle,
+
+    // Font size support via textStyle
+    FontSize,
 
     // Text color support
     Color.configure({

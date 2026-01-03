@@ -8,9 +8,9 @@ import {
 import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
 import { DEFAULT_COLORS, DEFAULT_FONT_SIZES, HeadingLevel } from '../../models';
+import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { ColorPickerComponent } from '../color-picker/color-picker.component';
 import { FontSizePickerComponent } from '../font-size-picker/font-size-picker.component';
-import { ImageUploadComponent } from '../image-upload/image-upload.component';
 
 /**
  * ToolbarComponent - Rich text editor formatting toolbar
@@ -133,9 +133,14 @@ export class ToolbarComponent {
 
   setFontSize(size: string): void {
     const ed = this.editor();
-    if (ed && ed.isEditable) {
+    if (!ed || !ed.isEditable) return;
+
+    if (size) {
       ed.chain().focus().setFontSize(size).run();
       this.commandExecuted.emit(`fontSize:${size}`);
+    } else {
+      ed.chain().focus().unsetFontSize().run();
+      this.commandExecuted.emit('fontSize:default');
     }
   }
 

@@ -20,7 +20,7 @@ import { DEFAULT_FONT_SIZES } from '../../models';
   template: `
     <select
       class="font-size-select"
-      [value]="currentFontSize() || '16px'"
+      [value]="currentFontSize() || ''"
       (change)="selectFontSize($event)"
       [disabled]="!editor()"
       aria-label="字型大小"
@@ -100,8 +100,6 @@ export class FontSizePickerComponent {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
 
-    if (value) {
-      this.fontSizeSelected.emit(value);
-    }
+    this.fontSizeSelected.emit(value);
   }
 }
