@@ -71,7 +71,7 @@
   <div class="toolbar-group">
     <select
       class="toolbar-select"
-      (change)="setHeading($event.target.value as any)"
+      (change)="onHeadingChange($event)"
       [disabled]="!isEditorReady()"
       aria-label="標題層級"
       title="選擇標題層級"

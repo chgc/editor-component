@@ -56,7 +56,7 @@ export class EditorStateService {
 
     // Update state on editor changes
     editor.on('update', ({ editor: ed }) => {
-      this.updateContent(ed.getJSON() as EditorDocument);
+      this.updateContent(ed.getJSON() as any as EditorDocument);
     });
 
     editor.on('focus', () => {
@@ -68,7 +68,7 @@ export class EditorStateService {
     });
 
     // Initial content sync
-    this.updateContent(editor.getJSON() as EditorDocument);
+    this.updateContent(editor.getJSON() as any as EditorDocument);
   }
 
   /**

@@ -152,7 +152,19 @@ export class EditorComponent implements OnInit, OnDestroy {
    * Handle editor content update
    */
   private onEditorUpdate(editor: Editor): void {
-    const content = editor.getJSON() as EditorDocument;
+    const json = editor.getJSON() as any;
+    const content: EditorDocument = {
+      ...json,
+      id: json?.id || createEmptyDocument().id,
+      type: 'doc',
+      version: json?.version || 1,
+      metadata: {
+        ...json?.metadata,
+        characterCount: this.characterCount(),
+        wordCount: this.wordCount(),
+        updatedAt: new Date(),
+      },
+    };
 
     // Update character and word count
     this.updateCharacterAndWordCount();
@@ -217,8 +229,8 @@ export class EditorComponent implements OnInit, OnDestroy {
       .loadDocument(id)
       .then((doc) => {
         if (doc) {
-          this.initialContent.set(doc);
-          this.initializeEditor();
+          // Initialize with loaded document
+          this.initializeEditorWithContent(doc);
         } else {
           console.warn(`Document ${id} not found in storage`);
           this.initializeEditor(); // Initialize with empty
@@ -231,11 +243,68 @@ export class EditorComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Initialize editor with specific content
+   */
+  private initializeEditorWithContent(doc: EditorDocument): void {
+    if (!this.editorElement) {
+      console.warn('Editor element not available');
+      return;
+    }
+
+    try {
+      // Create editor instance with specific content
+      this.editor = new Editor({
+        element: this.editorElement.nativeElement,
+        extensions: getEditorExtensions(),
+        content: doc,
+        autofocus: this.autofocus() ? 'start' : false,
+        editable: this.editable(),
+        editorProps: {
+          ...getEditorProps(),
+          attributes: {
+            ...getEditorProps().attributes,
+            ...getEditorAriaAttributes(this.editable()),
+          },
+        },
+        onUpdate: ({ editor }) => {
+          this.onEditorUpdate(editor);
+        },
+        onFocus: () => {
+          this.editorFocus.emit();
+        },
+        onBlur: () => {
+          this.editorBlur.emit();
+        },
+      });
+
+      // Attach to state service
+      this.editorStateService.attachEditor(this.editor);
+
+      // Update initial character and word count
+      this.updateCharacterAndWordCount();
+
+      this.isInitialized.set(true);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to initialize editor';
+      this.error.set(message);
+      console.error('Editor initialization error:', error);
+    }
+  }
+
+  /**
    * Public method: Get current content
    */
   getContent(): EditorDocument | null {
     if (!this.editor) return null;
-    return this.editor.getJSON() as EditorDocument;
+    const json = this.editor.getJSON() as any;
+    return {
+      ...json,
+      metadata: {
+        ...json?.metadata,
+        characterCount: this.characterCount(),
+        wordCount: this.wordCount(),
+      },
+    };
   }
 
   /**

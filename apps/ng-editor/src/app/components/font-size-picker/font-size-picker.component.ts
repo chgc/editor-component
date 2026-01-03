@@ -2,16 +2,15 @@ import {
   Component,
   input,
   output,
-  signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
-import { FontSize } from '../../models';
+import { DEFAULT_FONT_SIZES } from '../../models';
 
 /**
- * FontSizePickerComponent - Allows user to select font size
- * Displays dropdown with predefined font sizes
+ * FontSizePickerComponent - Dropdown for selecting font size
+ * Displays predefined font size options
  * Standalone component with reactive inputs/outputs
  */
 @Component({
@@ -28,7 +27,7 @@ import { FontSize } from '../../models';
       title="選擇字型大小"
     >
       <option value="">預設大小</option>
-      @for (size of fontSizes; track size) {
+      @for (size of fontSizes(); track size) {
         <option [value]="size">{{ formatFontSizeLabel(size) }}</option>
       }
     </select>
@@ -80,17 +79,17 @@ import { FontSize } from '../../models';
 export class FontSizePickerComponent {
   // Inputs
   readonly editor = input<Editor | null>(null);
-  readonly fontSizes = input<FontSize[]>([]);
-  readonly currentFontSize = input<FontSize | null>(null);
+  readonly fontSizes = input<string[]>(DEFAULT_FONT_SIZES);
+  readonly currentFontSize = input<string | null>(null);
 
   // Outputs
-  readonly fontSizeSelected = output<FontSize>();
+  readonly fontSizeSelected = output<string>();
 
   /**
    * Format font size for display
    * e.g., "14px" -> "14px"
    */
-  formatFontSizeLabel(size: FontSize): string {
+  formatFontSizeLabel(size: string): string {
     return size;
   }
 

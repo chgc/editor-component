@@ -68,11 +68,10 @@ export function getEditorAriaAttributes(isEditable: boolean = true): AriaAttribu
 /**
  * Get ARIA attributes for toolbar
  */
-export function getToolbarAriaAttributes(): AriaAttributes {
+export function getToolbarAriaAttributes() {
   return {
     role: 'toolbar',
     'aria-label': '編輯工具列',
-    'aria-orientation': 'horizontal',
   };
 }
 
@@ -272,11 +271,11 @@ export const SemanticHTML = {
  */
 export function isElementAccessible(element: HTMLElement): boolean {
   // Check for visible text or aria-label
-  const hasText = element.textContent?.trim().length ?? 0 > 0;
-  const hasAriaLabel = element.getAttribute('aria-label')?.length ?? 0 > 0;
-  const hasAriaLabelledBy = element.getAttribute('aria-labelledby')?.length ?? 0 > 0;
+  const hasText = (element.textContent?.trim().length ?? 0) > 0;
+  const hasAriaLabel = (element.getAttribute('aria-label')?.length ?? 0) > 0;
+  const hasAriaLabelledBy = (element.getAttribute('aria-labelledby')?.length ?? 0) > 0;
 
-  return hasText || hasAriaLabel || hasAriaLabelledBy;
+  return !!(hasText || hasAriaLabel || hasAriaLabelledBy);
 }
 
 /**

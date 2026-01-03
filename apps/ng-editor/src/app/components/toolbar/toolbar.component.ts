@@ -47,9 +47,9 @@ export class ToolbarComponent {
   readonly isItalicActive = this.updateButtonState('italic');
   readonly isUnderlineActive = this.updateButtonState('underline');
 
-  // Available options
-  readonly colors = DEFAULT_COLORS;
-  readonly fontSizes = DEFAULT_FONT_SIZES;
+  // Available options (as local properties, not inputs)
+  colors = DEFAULT_COLORS;
+  fontSizes = DEFAULT_FONT_SIZES;
   readonly headingLevels: HeadingLevel[] = [1, 2, 3];
   readonly listTypes = [
     { type: 'bulletList', label: '項目符號', icon: '∙' },
@@ -140,6 +140,21 @@ export class ToolbarComponent {
   }
 
   // ============ Heading Commands ============
+
+  onHeadingChange(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const value = target.value;
+    if (value) {
+      this.setHeading(parseInt(value, 10) as HeadingLevel);
+    } else {
+      // Reset to paragraph
+      const ed = this.editor();
+      if (ed && ed.isEditable) {
+        ed.chain().focus().clearNodes().run();
+        this.commandExecuted.emit('paragraph');
+      }
+    }
+  }
 
   setHeading(level: HeadingLevel): void {
     const ed = this.editor();
@@ -232,7 +247,7 @@ export class ToolbarComponent {
 
     // Get mark attrs
     const marks = ed.getAttributes('textStyle');
-    return marks?.color || null;
+    return (marks?.['color'] as string) || null;
   }
 
   /**
@@ -243,6 +258,6 @@ export class ToolbarComponent {
     if (!ed) return null;
 
     const marks = ed.getAttributes('textStyle');
-    return marks?.fontSize || null;
+    return (marks?.['fontSize'] as string) || null;
   }
 }

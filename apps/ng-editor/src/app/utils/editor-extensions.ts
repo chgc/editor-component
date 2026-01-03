@@ -15,21 +15,15 @@ import { Image } from '@tiptap/extension-image';
  * Create editor extensions array with all required functionality
  * Order matters: TextStyle must be before Color and Highlight
  */
-export function getEditorExtensions(): Extension[] {
+export function getEditorExtensions() {
   return [
     StarterKit.configure({
       // Disable default hardBreak to use custom if needed
       hardBreak: false,
-      // Enable history for undo/redo
-      history: {
-        depth: 100, // number of steps to keep in history
-      },
     }),
 
     // Text styling base (required for Color and Highlight)
-    TextStyle.configure({
-      types: ['textStyle'], // only apply to textStyle marks
-    }),
+    TextStyle,
 
     // Text color support
     Color.configure({
@@ -39,7 +33,6 @@ export function getEditorExtensions(): Extension[] {
     // Highlight/background color support
     Highlight.configure({
       multicolor: true, // allow custom colors, not just preset
-      types: ['textStyle'],
     }),
 
     // Image support with base64
@@ -50,7 +43,7 @@ export function getEditorExtensions(): Extension[] {
         draggable: false, // prevent native drag behavior
       },
     }),
-  ];
+  ] as any[];
 }
 
 /**

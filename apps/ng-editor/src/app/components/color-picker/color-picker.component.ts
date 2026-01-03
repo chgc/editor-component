@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
-import { Color } from '../../models';
+import { Color, DEFAULT_COLORS } from '../../models';
 
 /**
  * ColorPickerComponent - Allows user to select text color
@@ -34,7 +34,7 @@ import { Color } from '../../models';
 
       @if (showPalette()) {
         <div class="color-palette" role="listbox" aria-label="顏色選擇">
-          @for (color of colors; track color) {
+          @for (color of colors(); track color) {
             <button
               class="color-swatch"
               [style.background-color]="color"
@@ -164,7 +164,7 @@ import { Color } from '../../models';
 export class ColorPickerComponent {
   // Inputs
   readonly editor = input<Editor | null>(null);
-  readonly colors = input<Color[]>([]);
+  readonly colors = input<string[]>(DEFAULT_COLORS);
   readonly currentColor = input<Color | null>(null);
 
   // Outputs
