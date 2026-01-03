@@ -2,8 +2,8 @@ import {
   Component,
   OnInit,
   OnDestroy,
-    AfterViewInit,
-    ChangeDetectorRef,
+  AfterViewInit,
+  ChangeDetectorRef,
   ViewChild,
   ElementRef,
   HostListener,
@@ -75,17 +75,17 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly isDragging = signal<boolean>(false);
 
   constructor(
-      private cdr: ChangeDetectorRef,
+    private cdr: ChangeDetectorRef,
     private editorStateService: EditorStateService,
     private storageService: StorageService,
     private imageHandlerService: ImageHandlerService,
   ) {}
 
   ngOnInit(): void {
-        // Initialization moved to ngAfterViewInit
-      }
+    // Initialization moved to ngAfterViewInit
+  }
 
-      ngAfterViewInit(): void {
+  ngAfterViewInit(): void {
     this.initializeEditor();
   }
 
@@ -149,7 +149,7 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isInitialized.set(true);
       this.cdr.detectChanges();
     } catch (error) {
-        this.cdr.detectChanges();
+      this.cdr.detectChanges();
       const message =
         error instanceof Error ? error.message : 'Failed to initialize editor';
       this.error.set(message);

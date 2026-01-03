@@ -5,8 +5,14 @@ test.describe('Rich Text Editor - Accessibility', () => {
     await page.goto('/');
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
-    await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
-    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('.editor-content', {
+      state: 'visible',
+      timeout: 10000,
+    });
+    await page.waitForSelector('app-toolbar', {
+      state: 'visible',
+      timeout: 10000,
+    });
   });
 
   test('should have proper ARIA attributes', async ({ page }) => {
@@ -33,10 +39,10 @@ test.describe('Rich Text Editor - Accessibility', () => {
   });
 
   test('should support keyboard navigation', async ({ page }) => {
-    const editorContent = page.locator('.editor-content');
+    const editorContent = page.locator('.tiptap.editor-content');
 
     // Click to focus editor (more reliable than focus())
-    await editorContent.last().click();
+    await editorContent.click();
 
     // Wait for editor to be ready
     await page.waitForTimeout(500);

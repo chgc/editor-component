@@ -6,7 +6,10 @@ test.describe('Rich Text Editor - Image Upload', () => {
     await page.goto('/');
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
-    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('app-toolbar', {
+      state: 'visible',
+      timeout: 10000,
+    });
   });
 
   test('should display image upload button', async ({ page }) => {
@@ -28,8 +31,8 @@ test.describe('Rich Text Editor - Image Upload', () => {
   });
 
   test('should show error for large files', async ({ page }) => {
-    const editor = page.locator('.editor-content');
-    await editor.last().click();
+    const editor = page.locator('.tiptap.editor-content');
+    await editor.click();
 
     // Simulate file selection with drag-drop would require more setup
     // This test verifies the upload button exists and is functional
@@ -38,7 +41,7 @@ test.describe('Rich Text Editor - Image Upload', () => {
   });
 
   test('should support drag-drop', async ({ page }) => {
-    const editorContent = page.locator('.editor-content');
+    const editorContent = page.locator('.tiptap.editor-content');
 
     // Verify editor has drag-drop event handlers
     // Note: actual file drag-drop is complex to test in Playwright

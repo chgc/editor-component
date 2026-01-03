@@ -5,11 +5,17 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.goto('/');
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
-    await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
-    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
-    
-    const editorContent = page.locator('.editor-content');
-    await editorContent.last().click();
+    await page.waitForSelector('.tiptap.editor-content', {
+      state: 'visible',
+      timeout: 10000,
+    });
+    await page.waitForSelector('app-toolbar', {
+      state: 'visible',
+      timeout: 10000,
+    });
+
+    const editorContent = page.locator('.tiptap.editor-content');
+    await editorContent.click();
     // Wait for editor focus
     await page.waitForTimeout(300);
   });
@@ -26,9 +32,9 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     // Apply bold
     await page.keyboard.press('Control+B');
 
-    // Check bold button is active
-    const boldBtn = page.locator('button.btn-bold');
-    await expect(boldBtn).toHaveClass(/active/);
+    // Verify bold applied
+    const editor = page.locator('.tiptap.editor-content');
+    await expect(editor.locator('strong')).toContainText('Bold');
   });
 
   test('should apply italic formatting with keyboard shortcut', async ({
@@ -38,8 +44,8 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+I');
 
-    const italicBtn = page.locator('button.btn-italic');
-    await expect(italicBtn).toHaveClass(/active/);
+    const editor = page.locator('.tiptap.editor-content');
+    await expect(editor.locator('em')).toContainText('Italic');
   });
 
   test('should apply underline formatting with keyboard shortcut', async ({
@@ -49,8 +55,8 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+U');
 
-    const underlineBtn = page.locator('button.btn-underline');
-    await expect(underlineBtn).toHaveClass(/active/);
+    const editor = page.locator('.tiptap.editor-content');
+    await expect(editor.locator('u')).toContainText('Underline');
   });
 
   test('should toggle bold using toolbar button', async ({ page }) => {
@@ -60,7 +66,8 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     const boldBtn = page.locator('button.btn-bold.toolbar-button');
     await boldBtn.click();
 
-    await expect(boldBtn).toHaveClass(/active/);
+    const editor = page.locator('.tiptap.editor-content');
+    await expect(editor.locator('strong')).toContainText('Bold Text');
   });
 
   test('should undo formatting changes', async ({ page }) => {
@@ -68,13 +75,13 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+B');
 
-    const boldBtn = page.locator('button.btn-bold.toolbar-button');
-    await expect(boldBtn).toHaveClass(/active/);
+    const editor = page.locator('.tiptap.editor-content');
+    await expect(editor.locator('strong')).toContainText('Test');
 
     // Undo
     await page.keyboard.press('Control+Z');
 
-    await expect(boldBtn).not.toHaveClass(/active/);
+    await expect(editor.locator('strong')).toHaveCount(0);
   });
 
   test('should redo formatting changes', async ({ page }) => {
@@ -82,15 +89,14 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+B');
 
-    const boldBtn = page.locator('button.btn-bold.toolbar-button');
+    const editor = page.locator('.tiptap.editor-content');
 
     // Undo
     await page.keyboard.press('Control+Z');
-    await expect(boldBtn).not.toHaveClass(/active/);
+    await expect(editor.locator('strong')).toHaveCount(0);
 
     // Redo
     await page.keyboard.press('Control+Shift+Z');
-
-    await expect(boldBtn).toHaveClass(/active/);
+    await expect(editor.locator('strong')).toContainText('Test');
   });
 });

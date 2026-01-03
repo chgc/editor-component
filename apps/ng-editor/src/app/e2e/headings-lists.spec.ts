@@ -5,11 +5,17 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     await page.goto('/');
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
-    await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
-    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
-    
-    const editorContent = page.locator('.editor-content');
-    await editorContent.last().click();
+    await page.waitForSelector('.tiptap.editor-content', {
+      state: 'visible',
+      timeout: 10000,
+    });
+    await page.waitForSelector('app-toolbar', {
+      state: 'visible',
+      timeout: 10000,
+    });
+
+    const editorContent = page.locator('.tiptap.editor-content');
+    await editorContent.click();
   });
 
   test('should create heading 1', async ({ page }) => {
@@ -21,7 +27,7 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     await headingSelect.selectOption('1');
 
     // Verify heading is applied
-    const h1 = page.locator('.editor-content h1');
+    const h1 = page.locator('.tiptap.editor-content h1');
     await expect(h1).toContainText('My Title');
   });
 
@@ -32,7 +38,7 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     const headingSelect = page.locator('.toolbar-select');
     await headingSelect.selectOption('2');
 
-    const h2 = page.locator('.editor-content h2');
+    const h2 = page.locator('.tiptap.editor-content h2');
     await expect(h2).toContainText('Subtitle');
   });
 
@@ -43,7 +49,7 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     const headingSelect = page.locator('.toolbar-select');
     await headingSelect.selectOption('3');
 
-    const h3 = page.locator('.editor-content h3');
+    const h3 = page.locator('.tiptap.editor-content h3');
     await expect(h3).toContainText('Section');
   });
 
@@ -57,7 +63,7 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     await bulletBtn.click();
 
     // Verify bullet list
-    const bulletList = page.locator('.editor-content ul');
+    const bulletList = page.locator('.tiptap.editor-content ul');
     await expect(bulletList).toBeVisible();
   });
 
@@ -70,7 +76,7 @@ test.describe('Rich Text Editor - Headings & Lists', () => {
     await orderedBtn.click();
 
     // Verify ordered list
-    const orderedList = page.locator('.editor-content ol');
+    const orderedList = page.locator('.tiptap.editor-content ol');
     await expect(orderedList).toBeVisible();
   });
 

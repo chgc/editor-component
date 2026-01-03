@@ -5,11 +5,17 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
     await page.goto('/');
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
-    await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
-    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
-    
-    const editorContent = page.locator('.editor-content');
-    await editorContent.last().click();
+    await page.waitForSelector('.tiptap.editor-content', {
+      state: 'visible',
+      timeout: 10000,
+    });
+    await page.waitForSelector('app-toolbar', {
+      state: 'visible',
+      timeout: 10000,
+    });
+
+    const editorContent = page.locator('.tiptap.editor-content');
+    await editorContent.click();
   });
 
   test('should open color picker', async ({ page }) => {
