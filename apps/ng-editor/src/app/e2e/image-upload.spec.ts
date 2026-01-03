@@ -4,15 +4,18 @@ import * as path from 'path';
 test.describe('Rich Text Editor - Image Upload', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    // Wait for Angular app and editor to initialize
+    await page.waitForSelector('app-editor', { timeout: 10000 });
+    await page.waitForSelector('.toolbar', { state: 'visible' });
   });
 
   test('should display image upload button', async ({ page }) => {
-    const uploadBtn = page.locator('app-image-upload button.upload-btn');
+    const uploadBtn = page.locator('app-image-upload .upload-btn');
     await expect(uploadBtn).toBeVisible();
   });
 
   test('should open file picker on button click', async ({ page }) => {
-    const uploadBtn = page.locator('app-image-upload button.upload-btn');
+    const uploadBtn = page.locator('app-image-upload .upload-btn');
 
     // Set up file input listener
     const fileInput = page.locator('app-image-upload input[type="file"]');
@@ -30,7 +33,7 @@ test.describe('Rich Text Editor - Image Upload', () => {
 
     // Simulate file selection with drag-drop would require more setup
     // This test verifies the upload button exists and is functional
-    const uploadBtn = page.locator('app-image-upload button.upload-btn');
+    const uploadBtn = page.locator('app-image-upload .upload-btn');
     await expect(uploadBtn).toBeEnabled();
   });
 

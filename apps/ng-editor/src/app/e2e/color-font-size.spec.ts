@@ -3,6 +3,11 @@ import { test, expect } from '@playwright/test';
 test.describe('Rich Text Editor - Color & Font Size', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    // Wait for Angular app and editor to initialize
+    await page.waitForSelector('app-editor', { timeout: 10000 });
+    await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('.toolbar', { state: 'visible' });
+    
     const editorContent = page.locator('.editor-content');
     await editorContent.click();
   });

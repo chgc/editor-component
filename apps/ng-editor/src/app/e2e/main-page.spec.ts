@@ -4,6 +4,8 @@ test.describe('Rich Text Editor - Main Page', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to main page
     await page.goto('/');
+    // Wait for Angular app to initialize
+    await page.waitForSelector('app-editor', { timeout: 10000 });
   });
 
   test('should display editor with header and footer', async ({ page }) => {
@@ -25,10 +27,17 @@ test.describe('Rich Text Editor - Main Page', () => {
 
   test('should focus editor and accept text input', async ({ page }) => {
     const editorContent = page.locator('.editor-content');
+    await editorContent.waitFor({ state: 'visible' });
     await editorContent.click();
+    
+    // Wait for editor to be ready
+    await page.waitForTimeout(500);
 
     // Type some text
     await page.keyboard.type('Hello, Rich Text Editor!');
+    
+    // Wait for text to appear
+    await page.waitForTimeout(300);
 
     // Verify text appears in editor
     await expect(editorContent).toContainText('Hello, Rich Text Editor!');
