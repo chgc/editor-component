@@ -38,13 +38,13 @@ apps/ng-editor/src/app/
 
 **目的**: 專案結構初始化與依賴安裝
 
-- [ ] T001 安裝 Tiptap 核心依賴套件（@tiptap/core, @tiptap/pm, @tiptap/starter-kit）
-- [ ] T002 [P] 安裝 Tiptap 擴充套件（text-style, color, highlight, image）
-- [ ] T003 [P] 建立 `apps/ng-editor/src/app/models/` 目錄與型別模型基礎檔案
-- [ ] T004 [P] 建立 `apps/ng-editor/src/app/components/` 目錄與元件骨架
-- [ ] T005 [P] 建立 `apps/ng-editor/src/app/services/` 目錄與服務骨架
-- [ ] T006 [P] 建立 `apps/ng-editor/src/app/utils/` 目錄與輔助函數
-- [ ] T007 配置 ESLint 與 Prettier（若未配置）
+- [x] T001 安裝 Tiptap 核心依賴套件（@tiptap/core, @tiptap/pm, @tiptap/starter-kit）
+- [x] T002 [P] 安裝 Tiptap 擴充套件（text-style, color, highlight, image）
+- [x] T003 [P] 建立 `apps/ng-editor/src/app/models/` 目錄與型別模型基礎檔案
+- [x] T004 [P] 建立 `apps/ng-editor/src/app/components/` 目錄與元件骨架
+- [x] T005 [P] 建立 `apps/ng-editor/src/app/services/` 目錄與服務骨架
+- [x] T006 [P] 建立 `apps/ng-editor/src/app/utils/` 目錄與輔助函數
+- [x] T007 配置 ESLint 與 Prettier（若未配置）
 
 **檢查點**: 基本專案結構就緒，可開始基礎架構實作
 
@@ -56,17 +56,17 @@ apps/ng-editor/src/app/
 
 **⚠️ 關鍵**: 此階段未完成前，用戶故事任務無法開始
 
-- [ ] T008 建立資料模型型別定義：`apps/ng-editor/src/app/models/editor-content.model.ts` (EditorDocument, ContentNode, Mark, ImageData)
-- [ ] T009 [P] 建立 `apps/ng-editor/src/app/models/formatting.model.ts` (TextStyle, Color, FontSize attributes)
-- [ ] T010 [P] 建立 `apps/ng-editor/src/app/models/index.ts` 型別重新匯出
-- [ ] T011 建立 EditorStateService：`apps/ng-editor/src/app/services/editor-state.service.ts` (signal-based 狀態管理)
-- [ ] T012 [P] 建立 StorageService：`apps/ng-editor/src/app/services/storage.service.ts` (LocalStorage/IndexedDB 持久化)
-- [ ] T013 [P] 建立 ImageHandlerService：`apps/ng-editor/src/app/services/image-handler.service.ts` (base64 轉換、圖片驗證)
-- [ ] T014 建立 Tiptap 擴充設定：`apps/ng-editor/src/app/utils/editor-extensions.ts` (整合所有擴充)
-- [ ] T015 [P] 建立無障礙輔助函數：`apps/ng-editor/src/app/utils/accessibility-helpers.ts` (ARIA attributes, focus management)
-- [ ] T016 [P] 產生 EditorComponent 骨架：`apps/ng-editor/src/app/components/editor/editor.component.ts` (standalone, OnPush)
-- [ ] T017 [P] 產生 EditorComponent 樣式：`apps/ng-editor/src/app/components/editor/editor.component.css`
-- [ ] T018 建立 Tiptap 核心整合：在 EditorComponent 中初始化 Editor 實例，實作生命週期（OnInit, OnDestroy）
+- [x] T008 建立資料模型型別定義：`apps/ng-editor/src/app/models/editor-content.model.ts` (EditorDocument, ContentNode, Mark, ImageData)
+- [x] T009 [P] 建立 `apps/ng-editor/src/app/models/formatting.model.ts` (TextStyle, Color, FontSize attributes)
+- [x] T010 [P] 建立 `apps/ng-editor/src/app/models/index.ts` 型別重新匯出
+- [x] T011 建立 EditorStateService：`apps/ng-editor/src/app/services/editor-state.service.ts` (signal-based 狀態管理)
+- [x] T012 [P] 建立 StorageService：`apps/ng-editor/src/app/services/storage.service.ts` (LocalStorage/IndexedDB 持久化)
+- [x] T013 [P] 建立 ImageHandlerService：`apps/ng-editor/src/app/services/image-handler.service.ts` (base64 轉換、圖片驗證)
+- [x] T014 建立 Tiptap 擴充設定：`apps/ng-editor/src/app/utils/editor-extensions.ts` (整合所有擴充)
+- [x] T015 [P] 建立無障礙輔助函數：`apps/ng-editor/src/app/utils/accessibility-helpers.ts` (ARIA attributes, focus management)
+- [x] T016 [P] 產生 EditorComponent 骨架：`apps/ng-editor/src/app/components/editor/editor.component.ts` (standalone, OnPush)
+- [x] T017 [P] 產生 EditorComponent 樣式：`apps/ng-editor/src/app/components/editor/editor.component.css`
+- [x] T018 建立 Tiptap 核心整合：在 EditorComponent 中初始化 Editor 實例，實作生命週期（OnInit, OnDestroy）
 - [ ] T019 [P] 測試：EditorStateService 單元測試 `apps/ng-editor/src/app/services/editor-state.service.spec.ts`
 - [ ] T020 [P] 測試：StorageService 單元測試 `apps/ng-editor/src/app/services/storage.service.spec.ts`
 - [ ] T021 [P] 測試：ImageHandlerService 單元測試 `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
@@ -92,13 +92,13 @@ apps/ng-editor/src/app/
 
 ### US1 的實作任務
 
-- [ ] T028 [P] [US1] 實作 ToolbarComponent 骨架：`apps/ng-editor/src/app/components/toolbar/toolbar.component.ts` (standalone, input/output)
-- [ ] T029 [P] [US1] 實作 ToolbarComponent 樣式：`apps/ng-editor/src/app/components/toolbar/toolbar.component.css`
+- [x] T028 [P] [US1] 實作 ToolbarComponent 骨架：`apps/ng-editor/src/app/components/toolbar/toolbar.component.ts` (standalone, input/output)
+- [x] T029 [P] [US1] 實作 ToolbarComponent 樣式：`apps/ng-editor/src/app/components/toolbar/toolbar.component.css`
 - [ ] T030 [P] [US1] 在 EditorComponent 初始化 TextStyle, Color, FontSize, BackgroundColor 擴充
 - [ ] T031 [P] [US1] 實作粗體/斜體/底線命令：在 ToolbarComponent 加入對應按鈕與命令呼叫
-- [ ] T032 [P] [US1] 實作顏色選擇器元件：`apps/ng-editor/src/app/components/color-picker/color-picker.component.ts` (包含預設顏色清單)
-- [ ] T033 [P] [US1] 實作字型大小選擇器元件：`apps/ng-editor/src/app/components/font-size-picker/font-size-picker.component.ts` (預設: 12pt-24pt)
-- [ ] T034 [US1] 在 ToolbarComponent 整合顏色選擇器與字型大小選擇器
+- [x] T032 [P] [US1] 實作顏色選擇器元件：`apps/ng-editor/src/app/components/color-picker/color-picker.component.ts` (包含預設顏色清單)
+- [x] T033 [P] [US1] 實作字型大小選擇器元件：`apps/ng-editor/src/app/components/font-size-picker/font-size-picker.component.ts` (預設: 12pt-24pt)
+- [x] T034 [US1] 在 ToolbarComponent 整合顏色選擇器與字型大小選擇器
 - [ ] T035 [US1] 實作快鍵鍵綁定：Ctrl/Cmd+B (粗體), Ctrl/Cmd+I (斜體), Ctrl/Cmd+U (底線)
 - [ ] T036 [P] [US1] 實作 EditorComponent 公開方法：getContent(), getHTML(), setContent()
 - [ ] T037 [US1] 整合 EditorStateService：編輯器更新時更新狀態信號（content, characterCount）
