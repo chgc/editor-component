@@ -34,7 +34,9 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
   });
 
   test('should open font size picker', async ({ page }) => {
-    const fontSizeSelect = page.locator('app-font-size-picker select.font-size-select');
+    const fontSizeSelect = page.locator(
+      'app-font-size-picker select.font-size-select',
+    );
     await expect(fontSizeSelect).toBeVisible();
   });
 
@@ -42,7 +44,9 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
     await page.keyboard.type('Large Text');
     await page.keyboard.press('Control+A');
 
-    const fontSizeSelect = page.locator('app-font-size-picker select.font-size-select');
+    const fontSizeSelect = page.locator(
+      'app-font-size-picker select.font-size-select',
+    );
     await fontSizeSelect.selectOption('24px');
 
     // Verify option is selected

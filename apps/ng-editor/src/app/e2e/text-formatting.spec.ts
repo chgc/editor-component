@@ -7,7 +7,9 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await editorContent.click();
   });
 
-  test('should apply bold formatting with keyboard shortcut', async ({ page }) => {
+  test('should apply bold formatting with keyboard shortcut', async ({
+    page,
+  }) => {
     // Type text
     await page.keyboard.type('Bold');
 
@@ -22,7 +24,9 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await expect(boldBtn).toHaveClass(/active/);
   });
 
-  test('should apply italic formatting with keyboard shortcut', async ({ page }) => {
+  test('should apply italic formatting with keyboard shortcut', async ({
+    page,
+  }) => {
     await page.keyboard.type('Italic');
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+I');
@@ -31,7 +35,9 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await expect(italicBtn).toHaveClass(/active/);
   });
 
-  test('should apply underline formatting with keyboard shortcut', async ({ page }) => {
+  test('should apply underline formatting with keyboard shortcut', async ({
+    page,
+  }) => {
     await page.keyboard.type('Underline');
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+U');

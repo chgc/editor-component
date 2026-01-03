@@ -17,7 +17,10 @@ import { EditorDocument, createEmptyDocument } from '../../models';
 import { EditorStateService } from '../../services/editor-state.service';
 import { StorageService } from '../../services/storage.service';
 import { ImageHandlerService } from '../../services/image-handler.service';
-import { getEditorExtensions, getEditorProps } from '../../utils/editor-extensions';
+import {
+  getEditorExtensions,
+  getEditorProps,
+} from '../../utils/editor-extensions';
 import { getEditorAriaAttributes } from '../../utils/accessibility-helpers';
 import { ToolbarComponent } from '../toolbar/toolbar.component';
 
@@ -43,7 +46,8 @@ import { ToolbarComponent } from '../toolbar/toolbar.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditorComponent implements OnInit, OnDestroy {
-  @ViewChild('editorElement', { static: false }) editorElement!: ElementRef<HTMLDivElement>;
+  @ViewChild('editorElement', { static: false })
+  editorElement!: ElementRef<HTMLDivElement>;
 
   // Inputs
   readonly initialContent = input<EditorDocument | null>(null);
@@ -71,7 +75,7 @@ export class EditorComponent implements OnInit, OnDestroy {
   constructor(
     private editorStateService: EditorStateService,
     private storageService: StorageService,
-    private imageHandlerService: ImageHandlerService
+    private imageHandlerService: ImageHandlerService,
   ) {}
 
   ngOnInit(): void {
@@ -137,7 +141,8 @@ export class EditorComponent implements OnInit, OnDestroy {
 
       this.isInitialized.set(true);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to initialize editor';
+      const message =
+        error instanceof Error ? error.message : 'Failed to initialize editor';
       this.error.set(message);
       console.error('Editor initialization error:', error);
     }
@@ -292,7 +297,8 @@ export class EditorComponent implements OnInit, OnDestroy {
 
       this.isInitialized.set(true);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to initialize editor';
+      const message =
+        error instanceof Error ? error.message : 'Failed to initialize editor';
       this.error.set(message);
       console.error('Editor initialization error:', error);
     }
@@ -442,7 +448,10 @@ export class EditorComponent implements OnInit, OnDestroy {
     }
 
     if (node.content && Array.isArray(node.content)) {
-      count += node.content.reduce((sum: number, child: any) => sum + this.countCharacters(child), 0);
+      count += node.content.reduce(
+        (sum: number, child: any) => sum + this.countCharacters(child),
+        0,
+      );
     }
 
     return count;
@@ -472,7 +481,9 @@ export class EditorComponent implements OnInit, OnDestroy {
     }
 
     if (node.content && Array.isArray(node.content)) {
-      text += node.content.map((child: any) => this.extractText(child)).join('');
+      text += node.content
+        .map((child: any) => this.extractText(child))
+        .join('');
     }
 
     return text;
@@ -613,4 +624,3 @@ export class EditorComponent implements OnInit, OnDestroy {
     }
   }
 }
-

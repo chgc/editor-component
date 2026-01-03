@@ -55,9 +55,7 @@ import { ImageHandlerService } from '../../services/image-handler.service';
 
       <!-- Error message -->
       @if (error()) {
-        <div class="error-message" role="alert">
-          ❌ {{ error() }}
-        </div>
+        <div class="error-message" role="alert">❌ {{ error() }}</div>
       }
 
       <!-- Upload progress -->

@@ -144,7 +144,8 @@ export class ImageHandlerService {
    * Allowed: image/jpeg, image/png, image/webp, image/gif
    */
   validateFormat(fileOrMimeType: File | string): boolean {
-    const mimeType = typeof fileOrMimeType === 'string' ? fileOrMimeType : fileOrMimeType.type;
+    const mimeType =
+      typeof fileOrMimeType === 'string' ? fileOrMimeType : fileOrMimeType.type;
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     return allowedTypes.includes(mimeType);
   }

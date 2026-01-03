@@ -30,7 +30,12 @@ import { ImageUploadComponent } from '../image-upload/image-upload.component';
 @Component({
   selector: 'app-toolbar',
   standalone: true,
-  imports: [CommonModule, ColorPickerComponent, FontSizePickerComponent, ImageUploadComponent],
+  imports: [
+    CommonModule,
+    ColorPickerComponent,
+    FontSizePickerComponent,
+    ImageUploadComponent,
+  ],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

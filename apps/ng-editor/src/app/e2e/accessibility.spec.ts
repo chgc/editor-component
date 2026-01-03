@@ -48,7 +48,9 @@ test.describe('Rich Text Editor - Accessibility', () => {
     await expect(header).toBeVisible();
   });
 
-  test('should have color picker with accessible attributes', async ({ page }) => {
+  test('should have color picker with accessible attributes', async ({
+    page,
+  }) => {
     const colorBtn = page.locator('app-color-picker button.color-button');
     await expect(colorBtn).toHaveAttribute('aria-label', /顏色/);
   });
