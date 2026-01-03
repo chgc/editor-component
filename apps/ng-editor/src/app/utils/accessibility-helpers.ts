@@ -64,7 +64,7 @@ export interface AriaAttributes {
  * Get ARIA attributes for editor content area
  */
 export function getEditorAriaAttributes(
-  isEditable: boolean = true,
+  isEditable = true,
 ): AriaAttributes {
   return {
     role: 'textbox',
@@ -235,7 +235,9 @@ export const FocusManagement = {
 
     // Clear after announcement
     setTimeout(() => {
-      announcer!.textContent = '';
+      if (announcer) {
+        announcer.textContent = '';
+      }
     }, 1000);
   },
 };
@@ -261,7 +263,7 @@ export const SemanticHTML = {
   /**
    * Create accessible list item
    */
-  createListItem(text: string, ordered: boolean = false): HTMLLIElement {
+  createListItem(text: string): HTMLLIElement {
     const item = document.createElement('li');
     item.textContent = text;
     return item;

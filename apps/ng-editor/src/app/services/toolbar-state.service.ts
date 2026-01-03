@@ -30,7 +30,7 @@ import { HeadingLevel } from '../models';
   providedIn: 'root',
 })
 export class ToolbarStateService {
-  constructor() {}
+  // Service provides stateless methods to query editor formatting state
 
   /**
    * Get the complete formatting state at the current cursor position
