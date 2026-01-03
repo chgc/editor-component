@@ -50,7 +50,7 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.type('Bold Text');
     await page.keyboard.press('Control+A');
 
-    const boldBtn = page.locator('button.btn-bold');
+    const boldBtn = page.locator('button.btn-bold.toolbar-button');
     await boldBtn.click();
 
     await expect(boldBtn).toHaveClass(/active/);
@@ -61,7 +61,7 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+B');
 
-    const boldBtn = page.locator('button.btn-bold');
+    const boldBtn = page.locator('button.btn-bold.toolbar-button');
     await expect(boldBtn).toHaveClass(/active/);
 
     // Undo
@@ -75,7 +75,7 @@ test.describe('Rich Text Editor - Text Formatting', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Control+B');
 
-    const boldBtn = page.locator('button.btn-bold');
+    const boldBtn = page.locator('button.btn-bold.toolbar-button');
 
     // Undo
     await page.keyboard.press('Control+Z');

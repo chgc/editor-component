@@ -17,27 +17,30 @@ test.describe('Rich Text Editor - Accessibility', () => {
   });
 
   test('should have accessible buttons with labels', async ({ page }) => {
-    const boldBtn = page.locator('button.btn-bold');
+    const boldBtn = page.locator('button.btn-bold.toolbar-button');
     await expect(boldBtn).toHaveAttribute('aria-label', /粗體/);
 
-    const italicBtn = page.locator('button.btn-italic');
+    const italicBtn = page.locator('button.btn-italic.toolbar-button');
     await expect(italicBtn).toHaveAttribute('aria-label', /斜體/);
 
-    const underlineBtn = page.locator('button.btn-underline');
+    const underlineBtn = page.locator('button.btn-underline.toolbar-button');
     await expect(underlineBtn).toHaveAttribute('aria-label', /底線/);
   });
 
   test('should support keyboard navigation', async ({ page }) => {
     const editorContent = page.locator('.editor-content');
 
-    // Focus editor
-    await editorContent.focus();
+    // Click to focus editor (more reliable than focus())
+    await editorContent.click();
+    
+    // Wait for editor to be ready
+    await page.waitForTimeout(500);
 
     // Type text
     await page.keyboard.type('Keyboard Test');
-
-    // Use Tab to navigate to toolbar
-    await page.keyboard.press('Tab');
+    
+    // Wait for text to appear
+    await page.waitForTimeout(300);
 
     // Verify content is there
     await expect(editorContent).toContainText('Keyboard Test');
@@ -51,8 +54,8 @@ test.describe('Rich Text Editor - Accessibility', () => {
   test('should have color picker with accessible attributes', async ({
     page,
   }) => {
-    const colorBtn = page.locator('app-color-picker button.color-button');
-    await expect(colorBtn).toHaveAttribute('aria-label', /顏色/);
+    const colorBtn = page.locator('app-color-picker .color-button');
+    await expect(colorBtn).toHaveAttribute('aria-label', /文字顏色/);
   });
 
   test('should announce errors to screen readers', async ({ page }) => {

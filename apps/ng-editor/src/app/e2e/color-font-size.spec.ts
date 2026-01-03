@@ -10,7 +10,7 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
   test('should open color picker', async ({ page }) => {
     await page.keyboard.type('Colored Text');
 
-    const colorBtn = page.locator('app-color-picker button.color-button');
+    const colorBtn = page.locator('app-color-picker .color-button');
     await colorBtn.click();
 
     const colorPalette = page.locator('.color-palette');
@@ -22,7 +22,7 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
     await page.keyboard.press('Control+A');
 
     // Open color picker
-    const colorBtn = page.locator('app-color-picker button.color-button');
+    const colorBtn = page.locator('app-color-picker .color-button');
     await colorBtn.click();
 
     // Click on a color swatch
@@ -35,7 +35,7 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
 
   test('should open font size picker', async ({ page }) => {
     const fontSizeSelect = page.locator(
-      'app-font-size-picker select.font-size-select',
+      'app-font-size-picker .font-size-select',
     );
     await expect(fontSizeSelect).toBeVisible();
   });
@@ -45,7 +45,7 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
     await page.keyboard.press('Control+A');
 
     const fontSizeSelect = page.locator(
-      'app-font-size-picker select.font-size-select',
+      'app-font-size-picker .font-size-select',
     );
     await fontSizeSelect.selectOption('24px');
 
