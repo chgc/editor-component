@@ -438,4 +438,56 @@ describe('ToolbarComponent', () => {
     expect(editor.chainStub.setColor).toHaveBeenCalledWith('#ff0000');
     expect(emitSpy).toHaveBeenCalledWith('color:#ff0000');
   });
+
+  // ============ T024: Font Size Query Tests ============
+
+  it('T024: getCurrentFontSize returns correct size when set', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    // EditorStub returns { color: '#123456', fontSize: '20px' } from getAttributes
+    setEditor(component, editor);
+
+    expect(component.getCurrentFontSize()).toBe('20px');
+  });
+
+  it('T024: getCurrentFontSize returns null when default size', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    // Override getAttributes to return no fontSize
+    editor.getAttributes = () => ({ color: '#123456' });
+    setEditor(component, editor);
+
+    expect(component.getCurrentFontSize()).toBe(null);
+  });
+
+  it('T024: getCurrentFontSize returns null when editor is null', () => {
+    const component = new ToolbarComponent();
+
+    expect(component.getCurrentFontSize()).toBe(null);
+  });
+
+  // ============ T025: Color Query Tests (already tested but adding for completeness) ============
+
+  it('T025: getCurrentColor returns correct color when set', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    setEditor(component, editor);
+
+    expect(component.getCurrentColor()).toBe('#123456');
+  });
+
+  it('T025: getCurrentColor returns null when default color', () => {
+    const component = new ToolbarComponent();
+    const editor = new EditorStub();
+    editor.getAttributes = () => ({ fontSize: '20px' });
+    setEditor(component, editor);
+
+    expect(component.getCurrentColor()).toBe(null);
+  });
+
+  it('T025: getCurrentColor returns null when editor is null', () => {
+    const component = new ToolbarComponent();
+
+    expect(component.getCurrentColor()).toBe(null);
+  });
 });

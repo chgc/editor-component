@@ -129,7 +129,7 @@
 
 **Unit Tests**:
 
-- [ ] T018 [P] [US2] Unit test: getCurrentHeadingLevel() returns correct level in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
+- [x] T018 [P] [US2] Unit test: getCurrentHeadingLevel() returns correct level in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
   - Test returns 1 when in H1
   - Test returns 2 when in H2
   - Test returns 3 when in H3
@@ -152,17 +152,17 @@
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] Add getCurrentHeadingLevel() method to ToolbarComponent
+- [x] T021 [P] [US2] Add getCurrentHeadingLevel() method to ToolbarComponent
   - Query editor for heading level 1-3
   - Return null if not in heading
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
-- [ ] T022 [US2] Update heading selector template binding in toolbar.component.html
+- [x] T022 [US2] Update heading selector template binding in toolbar.component.html
   - Bind select element [value] to getCurrentHeadingLevel() || ''
   - Update existing onHeadingChange() handler to work with new state
   - Verify options match model (H1, H2, H3, Normal)
 
-- [ ] T023 [US2] Ensure heading selector updates on cursor movement
+- [x] T023 [US2] Ensure heading selector updates on cursor movement
   - Verify effect() triggers getCurrentHeadingLevel() update
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
@@ -180,7 +180,7 @@
 
 **Unit Tests**:
 
-- [ ] T024 [P] [US3] Unit test: getCurrentFontSize() returns correct size in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
+- [x] T024 [P] [US3] Unit test: getCurrentFontSize() returns correct size in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
   - Test returns "14px" when in 14px text
   - Test returns "16px" when in 16px text
   - Test returns null when default size
@@ -202,17 +202,17 @@
 
 ### Implementation for User Story 3
 
-- [ ] T027 [P] [US3] Add getCurrentFontSize() method to ToolbarComponent
+- [x] T027 [P] [US3] Add getCurrentFontSize() method to ToolbarComponent
   - Query editor.getAttributes('textStyle') for fontSize
   - Return "14px", "16px", etc., or null for default
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
-- [ ] T028 [US3] Update font size selector template binding in toolbar.component.html
+- [x] T028 [US3] Update font size selector template binding in toolbar.component.html
   - Bind select [value] to getCurrentFontSize() || ''
   - Verify options match supported sizes in constants
   - Update existing setFontSize() handler
 
-- [ ] T029 [US3] Ensure font size selector updates on cursor movement
+- [x] T029 [US3] Ensure font size selector updates on cursor movement
   - Verify effect() triggers getCurrentFontSize() update
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
@@ -230,7 +230,7 @@
 
 **Unit Tests**:
 
-- [ ] T030 [P] [US4] Unit test: getCurrentColor() returns correct color in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
+- [x] T030 [P] [US4] Unit test: getCurrentColor() returns correct color in apps/ng-editor/src/app/components/toolbar/toolbar.component.spec.ts
   - Test returns "#FF0000" when in red text
   - Test returns "#000000" when in black text
   - Test returns null when default color
@@ -252,17 +252,17 @@
 
 ### Implementation for User Story 4
 
-- [ ] T033 [P] [US4] Add getCurrentColor() method to ToolbarComponent
+- [x] T033 [P] [US4] Add getCurrentColor() method to ToolbarComponent
   - Query editor.getAttributes('textStyle') for color
   - Return hex color string or null
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 
-- [ ] T034 [US4] Update color picker binding in toolbar.component.html
+- [x] T034 [US4] Update color picker binding in toolbar.component.html
   - Bind [color] input to getCurrentColor()
   - Verify ColorPickerComponent displays current color
   - Already has setColor() handler, ensure it still works
 
-- [ ] T035 [US4] Ensure color picker updates on cursor movement
+- [x] T035 [US4] Ensure color picker updates on cursor movement
   - Verify effect() triggers getCurrentColor() update
   - File: apps/ng-editor/src/app/components/toolbar/toolbar.component.ts
 

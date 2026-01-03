@@ -80,13 +80,14 @@
     <select
       class="toolbar-select"
       (change)="onHeadingChange($event)"
+      [value]="getCurrentHeadingLevel() || ''"
       [disabled]="!isEditorReady()"
       aria-label="標題層級"
       title="選擇標題層級"
     >
       <option value="">正文</option>
       @for (level of headingLevels; track level) {
-        <option [value]="level" [selected]="isHeadingActive(level)">
+        <option [value]="level">
           標題 {{ level }}
         </option>
       }

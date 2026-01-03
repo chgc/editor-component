@@ -67,10 +67,13 @@ export class ToolbarComponent {
     effect(() => {
       const ed = this.editor();
       if (ed) {
-        // Trigger recomputation of button states
+        // Trigger recomputation of button states and selectors
         this.isBoldActive();
         this.isItalicActive();
         this.isUnderlineActive();
+        this.getCurrentHeadingLevel();
+        this.getCurrentFontSize();
+        this.getCurrentColor();
       }
     });
   }
