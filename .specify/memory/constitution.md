@@ -1,17 +1,16 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version Change: 1.2.0 → 1.2.1 (PATCH - sync report and template status alignment)
+Version Change: 1.2.1 → 1.2.2 (PATCH - aligned plan/tasks templates with constitution gates and coverage expectations)
 Modified Principles: None
 Added Sections: None
 Removed Sections: None
 Templates Status:
-  ✅ plan-template.md - Verified
+  ✅ plan-template.md - Constitution gates embedded
   ✅ spec-template.md - Verified
-  ✅ tasks-template.md - Verified (tests already marked MANDATORY for user-facing features)
+  ✅ tasks-template.md - Tests updated (>80% coverage + accessibility)
   ⚠️ commands/*.md - Not present in repo (no updates required)
 Follow-up TODOs: None
-Rationale: Clarified template alignment status and removed outdated TODO after tasks-template update; no semantic governance changes.
 -->
 
 # NgEditor Constitution
@@ -177,4 +176,4 @@ This constitution supersedes all other development practices. All code reviews, 
 
 **Template Alignment**: Development artifacts (plan.md, spec.md, tasks.md) generated from `.specify/templates/` MUST align with these principles. Template updates MUST be propagated when constitution changes.
 
-**Version**: 1.2.1 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
+**Version**: 1.2.2 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03

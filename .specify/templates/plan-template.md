@@ -29,9 +29,16 @@
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-[Gates determined based on constitution file]
+- Standalone Angular architecture only (standalone components, directives, pipes; NgModules require explicit legacy justification).
+- State must use Angular signals (`signal`, `computed`, `effect`); forbid `mutate()`.
+- Templates must use native control flow (`@if`, `@for`, `@switch`); avoid `ngClass`/`ngStyle` in favor of direct bindings.
+- Accessibility plan meets WCAG AA: keyboard navigation, ARIA roles/labels, 4.5:1 contrast, focus management; identify AXE/Playwright coverage.
+- Change detection OnPush everywhere; inputs/outputs via `input()`/`output()` helpers.
+- TypeScript strict, no `any`; public APIs declare explicit return types.
+- Testing plan includes unit tests with >80% coverage per feature and E2E coverage for user journeys (including accessibility assertions).
+- Language/communication: user-facing docs and conversation in Traditional Chinese (Taiwan); code comments and technical docs in English; diagrams in Mermaid when text is insufficient.
 
 ## Project Structure
 
@@ -48,6 +55,7 @@ specs/[###-feature]/
 ```
 
 ### Source Code (repository root)
+
 <!--
   ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
   for this feature. Delete unused options and expand the chosen structure with
@@ -98,7 +106,7 @@ directories captured above]
 
 > **Fill ONLY if Constitution Check has violations that must be justified**
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violation                  | Why Needed         | Simpler Alternative Rejected Because |
+| -------------------------- | ------------------ | ------------------------------------ |
+| [e.g., 4th project]        | [current need]     | [why 3 projects insufficient]        |
+| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient]  |

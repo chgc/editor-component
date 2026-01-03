@@ -7,7 +7,7 @@ description: 'Task list template for feature implementation'
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: All user-facing features MUST include unit tests and E2E tests as per project constitution. Tests are MANDATORY for validating design specifications and ensuring quality. Tests should be written alongside or before implementation (test-first approach recommended).
+**Tests**: All user-facing features MUST include unit tests (>80% coverage per feature) and E2E tests as per project constitution. Tests are MANDATORY for validating design specifications, accessibility (ARIA/keyboard/contrast), and overall quality. Write tests alongside or before implementation (test-first recommended).
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 

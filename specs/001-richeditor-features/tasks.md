@@ -67,10 +67,10 @@ apps/ng-editor/src/app/
 - [x] T016 [P] 產生 EditorComponent 骨架：`apps/ng-editor/src/app/components/editor/editor.component.ts` (standalone, OnPush)
 - [x] T017 [P] 產生 EditorComponent 樣式：`apps/ng-editor/src/app/components/editor/editor.component.css`
 - [x] T018 建立 Tiptap 核心整合：在 EditorComponent 中初始化 Editor 實例，實作生命週期（OnInit, OnDestroy）
-- [ ] T019 [P] 測試：EditorStateService 單元測試 `apps/ng-editor/src/app/services/editor-state.service.spec.ts`
-- [ ] T020 [P] 測試：StorageService 單元測試 `apps/ng-editor/src/app/services/storage.service.spec.ts`
-- [ ] T021 [P] 測試：ImageHandlerService 單元測試 `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
-- [ ] T022 建立基本 EditorComponent 單元測試 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T019 [P] 測試：EditorStateService 單元測試 `apps/ng-editor/src/app/services/editor-state.service.spec.ts`
+- [x] T020 [P] 測試：StorageService 單元測試 `apps/ng-editor/src/app/services/storage.service.spec.ts`
+- [x] T021 [P] 測試：ImageHandlerService 單元測試 `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
+- [x] T022 建立基本 EditorComponent 單元測試 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
 
 **檢查點**: 編輯器核心架構完成，所有用戶故事可並行開始
 
@@ -84,11 +84,11 @@ apps/ng-editor/src/app/
 
 ### US1 的測試任務
 
-- [ ] T023 [P] [US1] 合約測試：TextStyle mark 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T024 [P] [US1] 合約測試：Color attribute 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T025 [P] [US1] 合約測試：FontSize attribute 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T026 [P] [US1] 合約測試：BackgroundColor (Highlight) 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T027 [US1] 整合測試：文字格式化工作流程 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T023 [P] [US1] 合約測試：TextStyle mark 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T024 [P] [US1] 合約測試：Color attribute 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T025 [P] [US1] 合約測試：FontSize attribute 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T026 [P] [US1] 合約測試：BackgroundColor (Highlight) 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T027 [US1] 整合測試：文字格式化工作流程 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
 
 ### US1 的實作任務
 
