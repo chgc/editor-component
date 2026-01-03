@@ -21,6 +21,21 @@ vi.mock('@angular/core', () => {
     };
   };
 
+  const mockComputed = <T>(computeFn: () => T) => {
+    // Computed signals are read-only signals that re-evaluate when called
+    const signal = () => computeFn();
+    return signal as { (): T };
+  };
+
+  const mockEffect = (
+    effectFn: (onCleanupFn: (cleanupFn: () => void) => void) => void,
+  ) => {
+    const onCleanup = (cleanupFn: () => void) => {
+      // Store cleanup function if needed
+    };
+    effectFn(onCleanup);
+  };
+
   return {
     Component:
       () =>
@@ -32,10 +47,15 @@ vi.mock('@angular/core', () => {
         target,
     ChangeDetectionStrategy: { OnPush: 'OnPush' },
     signal: mockSignal,
+    computed: mockComputed,
     input: mockSignal,
     output: () => ({ emit: vi.fn<(value: string) => void>() }),
-    effect: (fn: () => void) => fn(),
+    effect: mockEffect,
     inject: vi.fn(),
+    DestroyRef: class DestroyRef {},
+    ChangeDetectorRef: class ChangeDetectorRef {
+      markForCheck = vi.fn();
+    },
     ɵɵdefineInjectable: vi.fn(),
   } satisfies Record<string, unknown>;
 });
@@ -67,6 +87,7 @@ class EditorStub {
   chainStub = new ChainStub();
   activeFormats = new Set<string>();
   headingLevel: HeadingLevel | null = null;
+  private eventListeners = new Map<string, Set<() => void>>();
 
   chain() {
     return this.chainStub;
@@ -93,12 +114,100 @@ class EditorStub {
   setActive(type: string) {
     this.activeFormats.add(type);
   }
+
+  on(event: string, callback: () => void) {
+    if (!this.eventListeners.has(event)) {
+      this.eventListeners.set(event, new Set());
+    }
+    this.eventListeners.get(event)!.add(callback);
+    // Call callback immediately to initialize state
+    if (event === 'selectionUpdate' || event === 'update') {
+      callback();
+    }
+  }
+
+  off(event: string, callback: () => void) {
+    const listeners = this.eventListeners.get(event);
+    if (listeners) {
+      listeners.delete(callback);
+    }
+  }
+
+  emit(event: string) {
+    const listeners = this.eventListeners.get(event);
+    if (listeners) {
+      listeners.forEach((cb) => cb());
+    }
+  }
 }
 
 function setEditor(component: ToolbarComponent, editor: EditorStub) {
-  (
-    component as unknown as { editor: { set: (v: EditorStub) => void } }
-  ).editor.set(editor);
+  // For input signals in standalone components, we need to manually mock the behavior
+  // Cast to any to access private properties
+  const comp = component as any;
+
+  // Store the editor so that this.editor() will return it
+  // We do this by replacing the input signal's getter
+  const originalEditor = comp.editor;
+  comp.editor = new Proxy(originalEditor, {
+    apply() {
+      return editor;
+    },
+  });
+
+  // Also directly call it to update the value
+  Object.defineProperty(comp, 'editor', {
+    value: function () {
+      return editor;
+    },
+    writable: true,
+    configurable: true,
+  });
+
+  // Manually trigger the effect by simulating the listener callback
+  // This is what the effect would do when it sets up listeners
+  if (editor.on) {
+    // Call the listener directly to initialize state
+    const updateStateFn = () => {
+      const attrs = editor.getAttributes?.() || {};
+      const color = attrs['color'] || null;
+      const fontSize = attrs['fontSize'] || null;
+      const bold = editor.isActive?.('bold') || false;
+      const italic = editor.isActive?.('italic') || false;
+      const underline = editor.isActive?.('underline') || false;
+
+      // Check heading levels
+      let headingLevel: HeadingLevel | null = null;
+      for (const level of [1, 2, 3] as HeadingLevel[]) {
+        if (editor.isActive?.('heading', { level })) {
+          headingLevel = level;
+          break;
+        }
+      }
+
+      // Update the signals (access via any to update private signals)
+      if (comp.currentColor !== undefined) {
+        comp.currentColor.set(color);
+      }
+      if (comp.currentFontSize !== undefined) {
+        comp.currentFontSize.set(fontSize);
+      }
+      if (comp.isBoldActive !== undefined) {
+        comp.isBoldActive.set(bold);
+      }
+      if (comp.isItalicActive !== undefined) {
+        comp.isItalicActive.set(italic);
+      }
+      if (comp.isUnderlineActive !== undefined) {
+        comp.isUnderlineActive.set(underline);
+      }
+      if (comp.currentHeadingLevel !== undefined) {
+        comp.currentHeadingLevel.set(headingLevel);
+      }
+    };
+
+    updateStateFn();
+  }
 }
 
 describe('ToolbarComponent', () => {

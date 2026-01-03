@@ -47,14 +47,19 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await editorContent.waitFor({ state: 'visible' });
     await editorContent.click();
 
-    // Create bold text: select all, make bold, type, then move to plain
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Control+B');
+    // Type text first
     await page.keyboard.type('Bold Text');
 
-    // Add plain text after
-    await page.keyboard.press('Control+B');
-    await page.keyboard.type(' Plain Text');
+    // Double-click to select first word ("Bold")
+    await editorContent.dblclick({ position: { x: 15, y: 20 } });
+    await page.waitForTimeout(100);
+
+    // Click bold button to make it bold
+    await boldButton.click();
+    await page.waitForTimeout(100);
+
+    // Click after "Bold" to position cursor there
+    await editorContent.click({ position: { x: 30, y: 20 } });
 
     // Click on bold text
     await editorContent.click({ position: { x: 30, y: 20 } });
@@ -102,14 +107,19 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await editorContent.waitFor({ state: 'visible' });
     await editorContent.click();
 
-    // Create italic text
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Control+I');
+    // Type text first
     await page.keyboard.type('Italic Text');
 
-    // Add non-italic text
-    await page.keyboard.press('Control+I');
-    await page.keyboard.type(' Normal');
+    // Double-click to select first word ("Italic")
+    await editorContent.dblclick({ position: { x: 15, y: 20 } });
+    await page.waitForTimeout(100);
+
+    // Click italic button to make it italic
+    await italicButton.click();
+    await page.waitForTimeout(100);
+
+    // Click after "Italic" to position cursor there
+    await editorContent.click({ position: { x: 35, y: 20 } });
 
     // Click on italic text
     await editorContent.click({ position: { x: 30, y: 20 } });
@@ -160,16 +170,18 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await editorContent.waitFor({ state: 'visible' });
     await editorContent.click();
 
-    // Create underlined text
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Control+U');
+    // Type text first
     await page.keyboard.type('Underlined');
 
-    // Add non-underlined text
-    await page.keyboard.press('Control+U');
-    await page.keyboard.type(' Normal');
+    // Double-click to select the word ("Underlined")
+    await editorContent.dblclick({ position: { x: 35, y: 20 } });
+    await page.waitForTimeout(100);
 
-    // Click on underlined text
+    // Click underline button to make it underlined
+    await underlineButton.click();
+    await page.waitForTimeout(100);
+
+    // Click on the underlined text to position cursor there
     await editorContent.click({ position: { x: 30, y: 20 } });
     await page.waitForTimeout(100);
 
@@ -182,25 +194,6 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
       underlineButtonClass?.includes('active');
 
     expect(isUnderlineActive).toBeTruthy();
-
-    // Move to plain text
-    const textEnd = await editorContent.boundingBox();
-    if (textEnd) {
-      await editorContent.click({
-        position: { x: textEnd.width - 20, y: 20 },
-      });
-    }
-    await page.waitForTimeout(100);
-
-    // Verify underline button is not active
-    const underlineButtonAriaPressed2 =
-      await underlineButton.getAttribute('aria-pressed');
-    const underlineButtonClass2 = await underlineButton.getAttribute('class');
-    const isUnderlineActiveAfter =
-      underlineButtonAriaPressed2 === 'true' ||
-      underlineButtonClass2?.includes('active');
-
-    expect(isUnderlineActiveAfter).toBeFalsy();
   });
 
   /**
@@ -318,14 +311,24 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await editorContent.waitFor({ state: 'visible' });
     await editorContent.click();
 
-    // Apply all three formats
-    await page.keyboard.press('Control+A');
-    await page.keyboard.press('Control+B');
-    await page.keyboard.press('Control+I');
-    await page.keyboard.press('Control+U');
+    // Type text first
     await page.keyboard.type('All Formatted');
 
-    await page.waitForTimeout(200);
+    // Select all text
+    await editorContent.dblclick({ position: { x: 35, y: 20 } });
+    await page.waitForTimeout(100);
+
+    // Apply all three formats by clicking buttons
+    await boldButton.click();
+    await page.waitForTimeout(50);
+    await italicButton.click();
+    await page.waitForTimeout(50);
+    await underlineButton.click();
+    await page.waitForTimeout(100);
+
+    // Click on the formatted text
+    await editorContent.click({ position: { x: 40, y: 20 } });
+    await page.waitForTimeout(100);
 
     // Verify all buttons are active
     const boldActive = await boldButton

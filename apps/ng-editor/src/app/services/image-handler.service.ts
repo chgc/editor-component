@@ -24,8 +24,6 @@ export class ImageHandlerService {
   private readonly DEFAULT_MAX_HEIGHT = 600; // pixels
   private readonly DEFAULT_QUALITY = 0.8; // 80% JPEG quality
 
-  constructor() {}
-
   /**
    * Process image file: validate, compress, convert to base64
    */

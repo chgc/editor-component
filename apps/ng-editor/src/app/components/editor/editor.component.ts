@@ -65,6 +65,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   // Internal signals
   private editor: Editor | null = null;
+  private readonly editorSignal = signal<Editor | null>(null);
   readonly isInitialized = signal<boolean>(false);
   readonly isSaving = signal<boolean>(false);
   readonly error = signal<string | null>(null);
@@ -105,7 +106,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
       initialContent = initialContent || createEmptyDocument();
 
       // Create editor instance
-      this.editor = new Editor({
+      const editor = new Editor({
         element: this.editorElement.nativeElement,
         extensions: getEditorExtensions(),
         content: initialContent,
@@ -130,11 +131,15 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
         },
       });
 
+      // Set both properties
+      this.editor = editor;
+      this.editorSignal.set(editor);
+
       // Attach to state service
-      this.editorStateService.attachEditor(this.editor);
+      this.editorStateService.attachEditor(editor);
 
       // Register selectionUpdate event listener to trigger toolbar state refresh
-      this.editor.on('selectionUpdate', () => {
+      editor.on('selectionUpdate', () => {
         // Trigger change detection - toolbar will be notified via signals
       });
 
@@ -158,6 +163,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
       this.editorStateService.detachEditor();
       this.editor.destroy();
       this.editor = null;
+      this.editorSignal.set(null);
     }
   }
 
@@ -267,7 +273,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
     try {
       // Create editor instance with specific content
-      this.editor = new Editor({
+      const editor = new Editor({
         element: this.editorElement.nativeElement,
         extensions: getEditorExtensions(),
         content: doc,
@@ -292,11 +298,15 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
         },
       });
 
+      // Set both properties
+      this.editor = editor;
+      this.editorSignal.set(editor);
+
       // Attach to state service
-      this.editorStateService.attachEditor(this.editor);
+      this.editorStateService.attachEditor(editor);
 
       // Register selectionUpdate event listener to trigger toolbar state refresh
-      this.editor.on('selectionUpdate', () => {
+      editor.on('selectionUpdate', () => {
         // Trigger change detection - toolbar will be notified via signals
       });
 
@@ -414,7 +424,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
    * Use with caution as it exposes internal implementation
    */
   getEditor(): Editor | null {
-    return this.editor;
+    return this.editorSignal();
   }
 
   /**

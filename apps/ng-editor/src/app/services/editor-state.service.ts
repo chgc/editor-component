@@ -45,8 +45,6 @@ export class EditorStateService {
     return this.characterCount() > 0;
   });
 
-  constructor() {}
-
   /**
    * Attach editor instance to service
    * Called from EditorComponent ngOnInit

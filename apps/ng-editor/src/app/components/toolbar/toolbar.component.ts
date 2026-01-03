@@ -4,10 +4,11 @@ import {
   output,
   effect,
   signal,
+  computed,
   ChangeDetectionStrategy,
   inject,
   DestroyRef,
-  ChangeDetectorRef,
+  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Editor } from '@tiptap/core';
@@ -95,13 +96,13 @@ export class ToolbarComponent {
    */
   readonly commandExecuted = output<string>();
 
-  // State tracking - increment this to trigger toolbar state updates
-  private readonly stateVersion = signal(0);
-
-  // Button state tracking
-  readonly isBoldActive = this.updateButtonState('bold');
-  readonly isItalicActive = this.updateButtonState('italic');
-  readonly isUnderlineActive = this.updateButtonState('underline');
+  // State tracking - signals for button states
+  readonly isBoldActive = signal(false);
+  readonly isItalicActive = signal(false);
+  readonly isUnderlineActive = signal(false);
+  private readonly currentColor = signal<string | null>(null);
+  private readonly currentFontSize = signal<string | null>(null);
+  private readonly currentHeadingLevel = signal<HeadingLevel | null>(null);
 
   // Available options (as local properties, not inputs)
   colors = DEFAULT_COLORS;
@@ -113,24 +114,47 @@ export class ToolbarComponent {
   ];
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
-    // Setup editor event listeners and trigger state updates
+    // Setup editor event listeners and update toolbar state
+    // Use effect to track editor changes and register listeners once
     effect((onCleanup) => {
       const ed = this.editor();
       if (ed) {
-        // Register selection update listener
+        // Function to update all toolbar button states
+        // Use untracked to prevent infinite loops when updating signals
         const updateState = () => {
-          this.stateVersion.update((v) => v + 1);
-          this.cdr.markForCheck(); // Trigger change detection for OnPush
+          untracked(() => {
+            const isBold = ed.isActive('bold');
+            const isItalic = ed.isActive('italic');
+            const isUnderline = ed.isActive('underline');
+
+            this.isBoldActive.set(isBold);
+            this.isItalicActive.set(isItalic);
+            this.isUnderlineActive.set(isUnderline);
+
+            const attrs = ed.getAttributes('textStyle');
+            this.currentColor.set(attrs['color'] || null);
+            this.currentFontSize.set(attrs['fontSize'] || null);
+
+            // Check heading levels
+            let headingLevel: HeadingLevel | null = null;
+            for (const level of [1, 2, 3] as HeadingLevel[]) {
+              if (ed.isActive('heading', { level })) {
+                headingLevel = level;
+                break;
+              }
+            }
+            this.currentHeadingLevel.set(headingLevel);
+          });
         };
 
+        // Register event listeners
         ed.on('selectionUpdate', updateState);
         ed.on('update', updateState);
 
         // Initial state update
-        this.stateVersion.update((v) => v + 1);
+        updateState();
 
         // Cleanup on editor change or component destroy
         onCleanup(() => {
@@ -139,18 +163,6 @@ export class ToolbarComponent {
         });
       }
     });
-  }
-
-  /**
-   * Create reactive button state signal
-   */
-  private updateButtonState(format: string) {
-    return () => {
-      // Depend on stateVersion to trigger recomputation
-      this.stateVersion();
-      const ed = this.editor();
-      return ed ? ed.isActive(format) : false;
-    };
   }
 
   // ============ Text Formatting Commands ============
@@ -275,8 +287,6 @@ export class ToolbarComponent {
   }
 
   isBulletListActive(): boolean {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.isActive('bulletList') : false;
   }
@@ -290,8 +300,6 @@ export class ToolbarComponent {
   }
 
   isOrderedListActive(): boolean {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.isActive('orderedList') : false;
   }
@@ -307,8 +315,6 @@ export class ToolbarComponent {
   }
 
   canUndo(): boolean {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.can().undo() : false;
   }
@@ -322,8 +328,6 @@ export class ToolbarComponent {
   }
 
   canRedo(): boolean {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
     const ed = this.editor();
     return ed ? ed.can().redo() : false;
   }
@@ -345,16 +349,7 @@ export class ToolbarComponent {
    * Queries editor.getAttributes('textStyle') for color mark
    * @returns hex color code (e.g., "#FF0000") or null if default/not set
    */
-  getCurrentColor(): string | null {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
-    const ed = this.editor();
-    if (!ed) return null;
-
-    // Get mark attributes from textStyle mark
-    const marks = ed.getAttributes('textStyle');
-    return (marks?.['color'] as string) || null;
-  }
+  readonly getCurrentColor = computed(() => this.currentColor());
 
   /**
    * Get current font size at cursor position
@@ -362,15 +357,7 @@ export class ToolbarComponent {
    * Queries editor.getAttributes('textStyle') for fontSize mark
    * @returns font size string (e.g., "14px", "16px") or null if default/not set
    */
-  getCurrentFontSize(): string | null {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
-    const ed = this.editor();
-    if (!ed) return null;
-
-    const marks = ed.getAttributes('textStyle');
-    return (marks?.['fontSize'] as string) || null;
-  }
+  readonly getCurrentFontSize = computed(() => this.currentFontSize());
 
   /**
    * Get current heading level at cursor position
@@ -378,19 +365,5 @@ export class ToolbarComponent {
    * Checks if cursor is in heading node (levels 1-3 per spec)
    * @returns heading level (1, 2, or 3) or null if not in heading
    */
-  getCurrentHeadingLevel(): HeadingLevel | null {
-    // Depend on stateVersion to trigger recomputation
-    this.stateVersion();
-    const ed = this.editor();
-    if (!ed) return null;
-
-    // Check each supported heading level in order
-    for (const level of [1, 2, 3] as const) {
-      if (ed.isActive('heading', { level })) {
-        return level as HeadingLevel;
-      }
-    }
-
-    return null;
-  }
+  readonly getCurrentHeadingLevel = computed(() => this.currentHeadingLevel());
 }
