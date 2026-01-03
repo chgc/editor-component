@@ -2,6 +2,7 @@ import {
   Component,
   OnInit,
   OnDestroy,
+    AfterViewInit,
   ViewChild,
   ElementRef,
   HostListener,
@@ -45,7 +46,7 @@ import { ToolbarComponent } from '../toolbar/toolbar.component';
   styleUrl: './editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EditorComponent implements OnInit, OnDestroy {
+export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('editorElement', { static: false })
   editorElement!: ElementRef<HTMLDivElement>;
 
@@ -79,6 +80,10 @@ export class EditorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+        // Initialization moved to ngAfterViewInit
+      }
+
+      ngAfterViewInit(): void {
     this.initializeEditor();
   }
 
