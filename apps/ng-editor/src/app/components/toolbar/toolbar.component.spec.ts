@@ -9,10 +9,16 @@ vi.mock('@angular/core', () => {
     (signal as unknown as { set: (v: T) => void }).set = (v: T) => {
       value = v;
     };
-    (signal as unknown as { update: (fn: (v: T) => T) => void }).update = (fn: (v: T) => T) => {
+    (signal as unknown as { update: (fn: (v: T) => T) => void }).update = (
+      fn: (v: T) => T,
+    ) => {
       value = fn(value);
     };
-    return signal as { (): T; set: (v: T) => void; update: (fn: (v: T) => T) => void };
+    return signal as {
+      (): T;
+      set: (v: T) => void;
+      update: (fn: (v: T) => T) => void;
+    };
   };
 
   return {

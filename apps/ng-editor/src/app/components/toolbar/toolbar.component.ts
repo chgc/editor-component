@@ -122,7 +122,7 @@ export class ToolbarComponent {
       if (ed) {
         // Register selection update listener
         const updateState = () => {
-          this.stateVersion.update(v => v + 1);
+          this.stateVersion.update((v) => v + 1);
           this.cdr.markForCheck(); // Trigger change detection for OnPush
         };
 
@@ -130,7 +130,7 @@ export class ToolbarComponent {
         ed.on('update', updateState);
 
         // Initial state update
-        this.stateVersion.update(v => v + 1);
+        this.stateVersion.update((v) => v + 1);
 
         // Cleanup on editor change or component destroy
         onCleanup(() => {
