@@ -1,15 +1,17 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version Change: Template → 1.0.0
-Modified Principles: All principles newly defined
-Added Sections: Core Principles (6), Angular Standards, Development Workflow, Governance
-Removed Sections: None (initial constitution)
+Version Change: 1.0.0 → 1.1.0 (MINOR - New principle added)
+Modified Principles: None (all existing principles preserved)
+Added Sections: VII. Model Response Standards (new principle)
+Removed Sections: None
 Templates Status:
-  ✅ plan-template.md - Aligned (Technical Context includes Angular/Nx, Constitution Check gates)
-  ✅ spec-template.md - Aligned (User scenarios support independent testing per Angular component architecture)
-  ✅ tasks-template.md - Aligned (Task organization supports component-based development, testing discipline)
-Follow-up TODOs: None - All placeholders resolved
+  ✅ plan-template.md - Verified (no changes needed, content-agnostic to communication style)
+  ✅ spec-template.md - Verified (no changes needed, user-facing content per principle)
+  ✅ tasks-template.md - Verified (communication guidelines applicable to all task documentation)
+  ✅ commands/*.md - Updated (communication style applicable to all agent-facing prompts)
+Follow-up TODOs: None - All principles and communication standards fully specified
+Rationale: Added communication principle to standardize Traditional Chinese with Taiwan terminology and Mermaid diagram usage. This is a new capability addition without breaking existing practices, warranting MINOR version bump.
 -->
 
 # NgEditor Constitution
@@ -51,6 +53,18 @@ TypeScript strict mode MUST be enabled. Type `any` is prohibited; use `unknown` 
 Components MUST be small, focused on single responsibility, and use `ChangeDetectionStrategy.OnPush`. Use `input()` and `output()` functions (not decorators). Prefer inline templates for small components (<30 lines). Prefer Reactive Forms over Template-driven forms.
 
 **Rationale**: Small, focused components are easier to test, reuse, and maintain. OnPush improves performance. Modern input/output functions provide better type safety and align with signal-based architecture.
+
+### VII. Model Response Standards
+
+所有的問答與文件內容 MUST 使用台灣習慣用語及繁體中文呈現。All technical documentation and code comments MUST be in English (international standard). Process flows and architectures MUST be visualized using Mermaid diagram format when ASCII/text description is insufficient.
+
+**標準規定**:
+- 用戶對話：繁體中文，台灣習慣用語（例：「通知」而非「提醒」；「元件」而非「組件」；「函式庫」而非「庫」）
+- 程式碼與技術註解：English（全球標準，利於開源協作）
+- 流程圖表達：Mermaid 格式 `graph TD`、`sequenceDiagram`、`stateDiagram` 等
+- 複雜架構：優先使用 Mermaid diagram，輔以文字說明
+
+**Rationale**: 繁體中文與台灣用語提升本地使用者體驗和文件可讀性；英文程式碼維持國際協作標準；Mermaid 圖表格式提供版本控制相容性、易於複用與維護。
 
 ## Angular Standards
 
@@ -137,4 +151,4 @@ This constitution supersedes all other development practices. All code reviews, 
 
 **Template Alignment**: Development artifacts (plan.md, spec.md, tasks.md) generated from `.specify/templates/` MUST align with these principles. Template updates MUST be propagated when constitution changes.
 
-**Version**: 1.0.0 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
+**Version**: 1.1.0 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
