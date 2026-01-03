@@ -1,23 +1,17 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version Change: 1.1.0 → 1.2.0 (MINOR - New testing principle added)
-Modified Principles:
-  - VII. Model Response Standards → No changes (renumbered to VII)
-  - NEW: VIII. Comprehensive Testing Requirements (mandatory testing standards)
-Added Sections:
-  - VIII. Comprehensive Testing Requirements - Defines mandatory unit and E2E testing with >80% coverage requirement
-  - Angular Standards → Testing Requirements - Expanded with E2E and stable selector guidelines
+Version Change: 1.2.0 → 1.2.1 (PATCH - sync report and template status alignment)
+Modified Principles: None
+Added Sections: None
 Removed Sections: None
 Templates Status:
-  ✅ plan-template.md - Verified (testing standards implicit in quality requirements)
-  ✅ spec-template.md - Verified (acceptance criteria include test validation)
-  ⚠️  tasks-template.md - REQUIRES UPDATE: Tests marked as OPTIONAL should be MANDATORY for user-facing features
-  ✅ commands/*.md - Verified (testing principle applies to all implementations)
-Follow-up TODOs:
-  - Update tasks-template.md to change "Tests are OPTIONAL" to "Tests are MANDATORY for user-facing features"
-  - Ensure all future user stories include both unit test and E2E test tasks by default
-Rationale: Elevated testing from recommendation to constitutional requirement. All user-facing features must have comprehensive test coverage (unit + E2E) to ensure quality, prevent regressions, and validate design compliance. This is a new mandatory requirement without breaking existing code, warranting MINOR version bump.
+  ✅ plan-template.md - Verified
+  ✅ spec-template.md - Verified
+  ✅ tasks-template.md - Verified (tests already marked MANDATORY for user-facing features)
+  ⚠️ commands/*.md - Not present in repo (no updates required)
+Follow-up TODOs: None
+Rationale: Clarified template alignment status and removed outdated TODO after tasks-template update; no semantic governance changes.
 -->
 
 # NgEditor Constitution
@@ -183,4 +177,4 @@ This constitution supersedes all other development practices. All code reviews, 
 
 **Template Alignment**: Development artifacts (plan.md, spec.md, tasks.md) generated from `.specify/templates/` MUST align with these principles. Template updates MUST be propagated when constitution changes.
 
-**Version**: 1.2.0 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
+**Version**: 1.2.1 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
