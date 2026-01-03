@@ -94,16 +94,16 @@ apps/ng-editor/src/app/
 
 - [x] T028 [P] [US1] 實作 ToolbarComponent 骨架：`apps/ng-editor/src/app/components/toolbar/toolbar.component.ts` (standalone, input/output)
 - [x] T029 [P] [US1] 實作 ToolbarComponent 樣式：`apps/ng-editor/src/app/components/toolbar/toolbar.component.css`
-- [ ] T030 [P] [US1] 在 EditorComponent 初始化 TextStyle, Color, FontSize, BackgroundColor 擴充
-- [ ] T031 [P] [US1] 實作粗體/斜體/底線命令：在 ToolbarComponent 加入對應按鈕與命令呼叫
+- [x] T030 [P] [US1] 在 EditorComponent 初始化 TextStyle, Color, FontSize, BackgroundColor 擴充
+- [x] T031 [P] [US1] 實作粗體/斜體/底線命令：在 ToolbarComponent 加入對應按鈕與命令呼叫
 - [x] T032 [P] [US1] 實作顏色選擇器元件：`apps/ng-editor/src/app/components/color-picker/color-picker.component.ts` (包含預設顏色清單)
 - [x] T033 [P] [US1] 實作字型大小選擇器元件：`apps/ng-editor/src/app/components/font-size-picker/font-size-picker.component.ts` (預設: 12pt-24pt)
 - [x] T034 [US1] 在 ToolbarComponent 整合顏色選擇器與字型大小選擇器
-- [ ] T035 [US1] 實作快鍵鍵綁定：Ctrl/Cmd+B (粗體), Ctrl/Cmd+I (斜體), Ctrl/Cmd+U (底線)
-- [ ] T036 [P] [US1] 實作 EditorComponent 公開方法：getContent(), getHTML(), setContent()
-- [ ] T037 [US1] 整合 EditorStateService：編輯器更新時更新狀態信號（content, characterCount）
-- [ ] T038 [US1] 實作內容儲存與重新載入：與 StorageService 整合，確保格式保留
-- [ ] T039 [P] [US1] 無障礙改進：工具列按鈕加入 ARIA label, role, title attributes
+- [x] T035 [US1] 實作快鍵鍵綁定：Ctrl/Cmd+B (粗體), Ctrl/Cmd+I (斜體), Ctrl/Cmd+U (底線)
+- [x] T036 [P] [US1] 實作 EditorComponent 公開方法：getContent(), getHTML(), setContent()
+- [x] T037 [US1] 整合 EditorStateService：編輯器更新時更新狀態信號（content, characterCount）
+- [x] T038 [US1] 實作內容儲存與重新載入：與 StorageService 整合，確保格式保留
+- [x] T039 [P] [US1] 無障礙改進：工具列按鈕加入 ARIA label, role, title attributes
 - [ ] T040 [US1] 驗證快速入門指南可獨立執行（針對 US1 功能）
 
 **檢查點**: User Story 1 完全可用並獨立測試。此時編輯器支援基本文字格式化，可做為 MVP 交付。
