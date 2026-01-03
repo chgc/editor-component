@@ -2,7 +2,14 @@
   "name": "@ng-editor/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "start": "npx nx serve ng-editor --configuration=development",
+    "build": "npx nx build ng-editor",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:debug": "playwright test --debug",
+    "e2e:headed": "playwright test --headed"
+  },
   "private": true,
   "dependencies": {
     "@angular/common": "~21.0.0",
@@ -32,8 +39,10 @@
     "@nx/eslint": "22.3.3",
     "@nx/eslint-plugin": "22.3.3",
     "@nx/js": "22.3.3",
+    "@nx/playwright": "^22.3.3",
     "@nx/web": "22.3.3",
     "@nx/workspace": "22.3.3",
+    "@playwright/test": "^1.57.0",
     "@schematics/angular": "~21.0.0",
     "@swc-node/register": "~1.9.1",
     "@swc/core": "~1.5.7",
