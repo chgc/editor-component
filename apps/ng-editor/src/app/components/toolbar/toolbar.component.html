@@ -87,9 +87,7 @@
     >
       <option value="">正文</option>
       @for (level of headingLevels; track level) {
-        <option [value]="level">
-          標題 {{ level }}
-        </option>
+        <option [value]="level">標題 {{ level }}</option>
       }
     </select>
 

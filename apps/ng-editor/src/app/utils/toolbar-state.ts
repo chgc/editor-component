@@ -1,6 +1,5 @@
 import { Editor } from '@tiptap/core';
-import { FormattingState } from '../models/formatting-state.model';
-import { HeadingLevel } from '../models';
+import { FormattingState, HeadingLevel } from '../models';
 
 /**
  * Toolbar State Detection Utilities
@@ -18,7 +17,9 @@ import { HeadingLevel } from '../models';
  * @param editor - The Tiptap editor instance
  * @returns FormattingState object with all formatting attributes for current position
  */
-export function getFormattingStateAtCursor(editor: Editor | null): FormattingState {
+export function getFormattingStateAtCursor(
+  editor: Editor | null,
+): FormattingState {
   if (!editor) {
     return getDefaultFormattingState();
   }
@@ -29,8 +30,8 @@ export function getFormattingStateAtCursor(editor: Editor | null): FormattingSta
     isBold: editor.isActive('bold'),
     isItalic: editor.isActive('italic'),
     isUnderline: editor.isActive('underline'),
-    color: (marks?.color as string) || null,
-    fontSize: (marks?.fontSize as string) || null,
+    color: (marks?.['color'] as string) || null,
+    fontSize: (marks?.['fontSize'] as string) || null,
     headingLevel: detectHeadingLevel(editor),
     isBulletList: editor.isActive('bulletList'),
     isOrderedList: editor.isActive('orderedList'),
@@ -75,7 +76,9 @@ export function isUnderlineActive(editor: Editor | null): boolean {
  * @param editor - The Tiptap editor instance
  * @returns heading level (1-3) or null if not in a heading
  */
-export function getCurrentHeadingLevel(editor: Editor | null): HeadingLevel | null {
+export function getCurrentHeadingLevel(
+  editor: Editor | null,
+): HeadingLevel | null {
   return detectHeadingLevel(editor);
 }
 
@@ -89,7 +92,7 @@ export function getCurrentFontSize(editor: Editor | null): string | null {
   if (!editor) return null;
 
   const marks = editor.getAttributes('textStyle') as Record<string, any>;
-  return (marks?.fontSize as string) || null;
+  return (marks?.['fontSize'] as string) || null;
 }
 
 /**
@@ -102,7 +105,7 @@ export function getCurrentColor(editor: Editor | null): string | null {
   if (!editor) return null;
 
   const marks = editor.getAttributes('textStyle') as Record<string, any>;
-  return (marks?.color as string) || null;
+  return (marks?.['color'] as string) || null;
 }
 
 /**

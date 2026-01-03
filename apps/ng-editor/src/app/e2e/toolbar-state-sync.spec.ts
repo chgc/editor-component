@@ -39,7 +39,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     page,
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const boldButton = page.locator('button[title*="Bold"], button[aria-label*="Bold"]').first();
+    const boldButton = page
+      .locator('button[title*="Bold"], button[aria-label*="Bold"]')
+      .first();
 
     // Wait for editor to be visible
     await editorContent.waitFor({ state: 'visible' });
@@ -76,7 +78,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await page.waitForTimeout(100);
 
     // Verify bold button is not active
-    const boldButtonAriaPressed2 = await boldButton.getAttribute('aria-pressed');
+    const boldButtonAriaPressed2 =
+      await boldButton.getAttribute('aria-pressed');
     const boldButtonClass2 = await boldButton.getAttribute('class');
     const isBoldActiveAfter =
       boldButtonAriaPressed2 === 'true' || boldButtonClass2?.includes('active');
@@ -91,7 +94,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     page,
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const italicButton = page.locator('button[title*="Italic"], button[aria-label*="Italic"]').first();
+    const italicButton = page
+      .locator('button[title*="Italic"], button[aria-label*="Italic"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -111,9 +116,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await page.waitForTimeout(100);
 
     // Verify italic button is active
-    const italicButtonAriaPressed = await italicButton.getAttribute(
-      'aria-pressed'
-    );
+    const italicButtonAriaPressed =
+      await italicButton.getAttribute('aria-pressed');
     const italicButtonClass = await italicButton.getAttribute('class');
     const isItalicActive =
       italicButtonAriaPressed === 'true' ||
@@ -131,9 +135,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await page.waitForTimeout(100);
 
     // Verify italic button is not active
-    const italicButtonAriaPressed2 = await italicButton.getAttribute(
-      'aria-pressed'
-    );
+    const italicButtonAriaPressed2 =
+      await italicButton.getAttribute('aria-pressed');
     const italicButtonClass2 = await italicButton.getAttribute('class');
     const isItalicActiveAfter =
       italicButtonAriaPressed2 === 'true' ||
@@ -149,7 +152,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     page,
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const underlineButton = page.locator('button[title*="Underline"], button[aria-label*="Underline"]').first();
+    const underlineButton = page
+      .locator('button[title*="Underline"], button[aria-label*="Underline"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -169,9 +174,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await page.waitForTimeout(100);
 
     // Verify underline button is active
-    const underlineButtonAriaPressed = await underlineButton.getAttribute(
-      'aria-pressed'
-    );
+    const underlineButtonAriaPressed =
+      await underlineButton.getAttribute('aria-pressed');
     const underlineButtonClass = await underlineButton.getAttribute('class');
     const isUnderlineActive =
       underlineButtonAriaPressed === 'true' ||
@@ -189,9 +193,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await page.waitForTimeout(100);
 
     // Verify underline button is not active
-    const underlineButtonAriaPressed2 = await underlineButton.getAttribute(
-      'aria-pressed'
-    );
+    const underlineButtonAriaPressed2 =
+      await underlineButton.getAttribute('aria-pressed');
     const underlineButtonClass2 = await underlineButton.getAttribute('class');
     const isUnderlineActiveAfter =
       underlineButtonAriaPressed2 === 'true' ||
@@ -208,7 +211,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
    */
   test('T014: Font size selector shows current font size', async ({ page }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const fontSizeSelector = page.locator('select[aria-label*="Font Size"], select[title*="Font Size"]').first();
+    const fontSizeSelector = page
+      .locator('select[aria-label*="Font Size"], select[title*="Font Size"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -237,7 +242,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
    */
   test('T015: Color picker shows current text color', async ({ page }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const colorPicker = page.locator('app-color-picker, [role="colorpicker"]').first();
+    const colorPicker = page
+      .locator('app-color-picker, [role="colorpicker"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -263,7 +270,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     page,
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const headingSelector = page.locator('select[aria-label*="Heading"], select[title*="Heading"]').first();
+    const headingSelector = page
+      .locator('select[aria-label*="Heading"], select[title*="Heading"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -295,9 +304,15 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     page,
   }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const boldButton = page.locator('button[title*="Bold"], button[aria-label*="Bold"]').first();
-    const italicButton = page.locator('button[title*="Italic"], button[aria-label*="Italic"]').first();
-    const underlineButton = page.locator('button[title*="Underline"], button[aria-label*="Underline"]').first();
+    const boldButton = page
+      .locator('button[title*="Bold"], button[aria-label*="Bold"]')
+      .first();
+    const italicButton = page
+      .locator('button[title*="Italic"], button[aria-label*="Italic"]')
+      .first();
+    const underlineButton = page
+      .locator('button[title*="Underline"], button[aria-label*="Underline"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -313,13 +328,28 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
     await page.waitForTimeout(200);
 
     // Verify all buttons are active
-    const boldActive = await boldButton.getAttribute('aria-pressed').then(v => v === 'true');
-    const italicActive = await italicButton.getAttribute('aria-pressed').then(v => v === 'true');
-    const underlineActive = await underlineButton.getAttribute('aria-pressed').then(v => v === 'true');
+    const boldActive = await boldButton
+      .getAttribute('aria-pressed')
+      .then((v) => v === 'true');
+    const italicActive = await italicButton
+      .getAttribute('aria-pressed')
+      .then((v) => v === 'true');
+    const underlineActive = await underlineButton
+      .getAttribute('aria-pressed')
+      .then((v) => v === 'true');
 
-    expect(boldActive || (await boldButton.getAttribute('class'))?.includes('active')).toBeTruthy();
-    expect(italicActive || (await italicButton.getAttribute('class'))?.includes('active')).toBeTruthy();
-    expect(underlineActive || (await underlineButton.getAttribute('class'))?.includes('active')).toBeTruthy();
+    expect(
+      boldActive ||
+        (await boldButton.getAttribute('class'))?.includes('active'),
+    ).toBeTruthy();
+    expect(
+      italicActive ||
+        (await italicButton.getAttribute('class'))?.includes('active'),
+    ).toBeTruthy();
+    expect(
+      underlineActive ||
+        (await underlineButton.getAttribute('class'))?.includes('active'),
+    ).toBeTruthy();
   });
 
   /**
@@ -330,7 +360,9 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
    */
   test('Toolbar state updates quickly on cursor movement', async ({ page }) => {
     const editorContent = page.locator('.tiptap.editor-content');
-    const boldButton = page.locator('button[title*="Bold"], button[aria-label*="Bold"]').first();
+    const boldButton = page
+      .locator('button[title*="Bold"], button[aria-label*="Bold"]')
+      .first();
 
     // Wait for editor
     await editorContent.waitFor({ state: 'visible' });
@@ -350,12 +382,17 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
 
     // Check button state
     await page.waitForTimeout(50); // Minimal wait
-    const boldActive = await boldButton.getAttribute('aria-pressed').then(v => v === 'true');
+    const boldActive = await boldButton
+      .getAttribute('aria-pressed')
+      .then((v) => v === 'true');
 
     const endTime = Date.now();
     const updateTime = endTime - startTime;
 
-    expect(boldActive || (await boldButton.getAttribute('class'))?.includes('active')).toBeTruthy();
+    expect(
+      boldActive ||
+        (await boldButton.getAttribute('class'))?.includes('active'),
+    ).toBeTruthy();
     expect(updateTime).toBeLessThan(200); // Allow some tolerance, target is <100ms
   });
 });

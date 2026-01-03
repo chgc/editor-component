@@ -65,7 +65,7 @@ export function isFormattingState(value: any): value is FormattingState {
  * @returns New FormattingState with specified overrides applied to defaults
  */
 export function createFormattingState(
-  overrides?: Partial<FormattingState>
+  overrides?: Partial<FormattingState>,
 ): FormattingState {
   return {
     isBold: false,
@@ -91,7 +91,7 @@ export function createFormattingState(
  */
 export function areFormattingStatesEqual(
   state1: FormattingState,
-  state2: FormattingState
+  state2: FormattingState,
 ): boolean {
   return (
     state1.isBold === state2.isBold &&
