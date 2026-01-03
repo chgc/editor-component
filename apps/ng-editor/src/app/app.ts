@@ -1,13 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
+import { EditorComponent } from './components/editor/editor.component';
+import { EditorDocument } from './models';
 
 @Component({
-  imports: [NxWelcome, RouterModule],
+  imports: [EditorComponent, RouterModule],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
-  protected title = 'ng-editor';
+  protected title = 'Rich Text Editor';
+  protected initialContent = signal<EditorDocument | null>(null);
+  protected documentId = 'main-document';
+
+  onContentChange(content: EditorDocument): void {
+    console.log('Content updated:', content);
+  }
 }

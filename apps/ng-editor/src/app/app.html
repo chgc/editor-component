@@ -1,2 +1,21 @@
-<app-nx-welcome></app-nx-welcome>
-<router-outlet></router-outlet>
+<div class="app-container">
+  <header class="app-header">
+    <h1>{{ title }}</h1>
+    <p>功能豐富的文本編輯器，支援文字格式化、圖片插入、結構化內容</p>
+  </header>
+
+  <main class="app-main">
+    <app-editor
+      [documentId]="documentId"
+      [initialContent]="initialContent()"
+      [editable]="true"
+      [autofocus]="true"
+      placeholder="開始輸入您的內容..."
+      (contentChange)="onContentChange($event)"
+    ></app-editor>
+  </main>
+
+  <footer class="app-footer">
+    <p>© 2026 Rich Text Editor. 基於 Angular 21 和 Tiptap 3.x 構建。</p>
+  </footer>
+</div>
