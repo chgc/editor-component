@@ -118,24 +118,24 @@ apps/ng-editor/src/app/
 
 ### US2 的測試任務
 
-- [ ] T041 [P] [US2] 合約測試：Image node 序列化（base64） `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
-- [ ] T042 [P] [US2] 合約測試：ImageData 型別驗證（alt text, size limits） `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
-- [ ] T043 [P] [US2] 合約測試：圖片壓縮（5MB -> <500KB） `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
-- [ ] T044 [US2] 整合測試：圖片上傳工作流程 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T041 [P] [US2] 合約測試：Image node 序列化（base64） `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
+- [x] T042 [P] [US2] 合約測試：ImageData 型別驗證（alt text, size limits） `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
+- [x] T043 [P] [US2] 合約測試：圖片壓縮（5MB -> <500KB） `apps/ng-editor/src/app/services/image-handler.service.spec.ts`
+- [x] T044 [US2] 整合測試：圖片上傳工作流程 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
 
 ### US2 的實作任務
 
-- [ ] T045 [P] [US2] 在 EditorComponent 初始化 Image 擴充 (allowBase64: true)
-- [ ] T046 [P] [US2] 完善 ImageHandlerService：實作 processImage(), convertToBase64(), compressImage(), validateSize()
-- [ ] T047 [P] [US2] 實作圖片上傳元件：`apps/ng-editor/src/app/components/image-upload/image-upload.component.ts`
-- [ ] T048 [P] [US2] 實作圖片上傳樣式：`apps/ng-editor/src/app/components/image-upload/image-upload.component.css`
-- [ ] T049 [US2] 在 EditorComponent 整合拖放與檔案選擇：監聽 drop/paste 事件，呼叫 ImageHandlerService
-- [ ] T050 [US2] 實作圖片刪除功能：點擊圖片時顯示刪除按鈕或選單
-- [ ] T051 [US2] 實作圖片大小調整（可選）：圖片選取時顯示 resize handles
-- [ ] T052 [US2] 實作圖片替代文字（alt text）：上傳後可編輯 alt 屬性（無障礙）
-- [ ] T053 [US2] 更新 StorageService：確保圖片 base64 資料正確持久化至 IndexedDB
-- [ ] T054 [P] [US2] 無障礙改進：圖片加入 alt text, role="img", tab 可導航
-- [ ] T055 [US2] 驗證圖片操作在 US1 基礎上正確運作（組合測試）
+- [x] T045 [P] [US2] 在 EditorComponent 初始化 Image 擴充 (allowBase64: true)
+- [x] T046 [P] [US2] 完善 ImageHandlerService：實作 processImage(), convertToBase64(), compressImage(), validateSize()
+- [x] T047 [P] [US2] 實作圖片上傳元件：`apps/ng-editor/src/app/components/image-upload/image-upload.component.ts`
+- [x] T048 [P] [US2] 實作圖片上傳樣式：`apps/ng-editor/src/app/components/image-upload/image-upload.component.css`
+- [x] T049 [US2] 在 EditorComponent 整合拖放與檔案選擇：監聽 drop/paste 事件，呼叫 ImageHandlerService
+- [x] T050 [US2] 實作圖片刪除功能：點擊圖片時顯示刪除按鈕或選單
+- [x] T051 [US2] 實作圖片大小調整（可選）：圖片選取時顯示 resize handles
+- [x] T052 [US2] 實作圖片替代文字（alt text）：上傳後可編輯 alt 屬性（無障礙）
+- [x] T053 [US2] 更新 StorageService：確保圖片 base64 資料正確持久化至 IndexedDB
+- [x] T054 [P] [US2] 無障礙改進：圖片加入 alt text, role="img", tab 可導航
+- [x] T055 [US2] 驗證圖片操作在 US1 基礎上正確運作（組合測試）
 
 **檢查點**: User Story 2 完全可用。編輯器現在同時支援文字格式化與圖片插入。
 
@@ -149,21 +149,21 @@ apps/ng-editor/src/app/
 
 ### US3 的測試任務
 
-- [ ] T056 [P] [US3] 合約測試：Heading node 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T057 [P] [US3] 合約測試：BulletList/OrderedList node 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T058 [P] [US3] 合約測試：ListItem 嵌套結構序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
-- [ ] T059 [US3] 整合測試：標題與列表建立工作流程 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T056 [P] [US3] 合約測試：Heading node 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T057 [P] [US3] 合約測試：BulletList/OrderedList node 序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T058 [P] [US3] 合約測試：ListItem 嵌套結構序列化 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
+- [x] T059 [US3] 整合測試：標題與列表建立工作流程 `apps/ng-editor/src/app/components/editor/editor.component.spec.ts`
 
 ### US3 的實作任務
 
-- [ ] T060 [P] [US3] 在 ToolbarComponent 加入標題按鈕（H1, H2, H3）與命令實作
-- [ ] T061 [P] [US3] 在 ToolbarComponent 加入列表按鈕（項目符號, 編號）與命令實作
-- [ ] T062 [US3] 實作快捷鍵：# + 空格 → H1, ## + 空格 → H2, ### + 空格 → H3
-- [ ] T063 [US3] 實作快捷鍵：- 或 \* + 空格 → 項目符號列表, 1. + 空格 → 編號列表
-- [ ] T064 [US3] 實作列表項目縮排：Tab 增加層級, Shift+Tab 減少層級
-- [ ] T065 [US3] 實作列表項目換行：Enter 新增項目, Backspace 合併項目
-- [ ] T066 [P] [US3] 無障礙改進：標題使用語意化 <h1>-<h3> tag, 列表使用 <ul>/<ol>/<li>
-- [ ] T067 [US3] 驗證標題與列表在 US1 + US2 基礎上正確運作（三功能組合測試）
+- [x] T060 [P] [US3] 在 ToolbarComponent 加入標題按鈕（H1, H2, H3）與命令實作
+- [x] T061 [P] [US3] 在 ToolbarComponent 加入列表按鈕（項目符號, 編號）與命令實作
+- [x] T062 [US3] 實作快捷鍵：# + 空格 → H1, ## + 空格 → H2, ### + 空格 → H3
+- [x] T063 [US3] 實作快捷鍵：- 或 \* + 空格 → 項目符號列表, 1. + 空格 → 編號列表
+- [x] T064 [US3] 實作列表項目縮排：Tab 增加層級, Shift+Tab 減少層級
+- [x] T065 [US3] 實作列表項目換行：Enter 新增項目, Backspace 合併項目
+- [x] T066 [P] [US3] 無障礙改進：標題使用語意化 <h1>-<h3> tag, 列表使用 <ul>/<ol>/<li>
+- [x] T067 [US3] 驗證標題與列表在 US1 + US2 基礎上正確運作（三功能組合測試）
 
 **檢查點**: User Story 3 完全可用。編輯器現在支援完整的文字格式化、圖片插入、結構化內容。
 
