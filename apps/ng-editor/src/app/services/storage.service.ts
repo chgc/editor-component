@@ -73,7 +73,9 @@ export class StorageService {
           this.updateDocsList(document.id, true);
         } catch (idbError) {
           console.error('Failed to save to IndexedDB as fallback:', idbError);
-          throw new Error('Unable to persist document: both LocalStorage and IndexedDB failed');
+          throw new Error(
+            'Unable to persist document: both LocalStorage and IndexedDB failed',
+          );
         }
       } else {
         throw error;
@@ -115,7 +117,10 @@ export class StorageService {
       const listJSON = localStorage.getItem(this.DOCS_LIST_KEY);
       if (!listJSON) return [];
 
-      const list = JSON.parse(listJSON) as Array<{ id: string; isIDB: boolean }>;
+      const list = JSON.parse(listJSON) as Array<{
+        id: string;
+        isIDB: boolean;
+      }>;
       return list.map((item) => item.id);
     } catch (error) {
       console.error('Failed to list documents:', error);
@@ -280,7 +285,9 @@ export class StorageService {
    * Check if IndexedDB is available
    */
   private isIndexedDBAvailable(): boolean {
-    return typeof indexedDB !== 'undefined' && typeof IDBDatabase !== 'undefined';
+    return (
+      typeof indexedDB !== 'undefined' && typeof IDBDatabase !== 'undefined'
+    );
   }
 
   /**

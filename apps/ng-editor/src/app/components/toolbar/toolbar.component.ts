@@ -118,10 +118,7 @@ export class ToolbarComponent {
   setColor(color: string): void {
     const ed = this.editor();
     if (ed && ed.isEditable) {
-      ed.chain()
-        .focus()
-        .setColor(color)
-        .run();
+      ed.chain().focus().setColor(color).run();
       this.commandExecuted.emit(`color:${color}`);
     }
   }
@@ -131,10 +128,7 @@ export class ToolbarComponent {
   setFontSize(size: string): void {
     const ed = this.editor();
     if (ed && ed.isEditable) {
-      ed.chain()
-        .focus()
-        .setFontSize(size)
-        .run();
+      ed.chain().focus().setFontSize(size).run();
       this.commandExecuted.emit(`fontSize:${size}`);
     }
   }

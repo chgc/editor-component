@@ -131,7 +131,9 @@ import { Color, DEFAULT_COLORS } from '../../models';
 
     .color-swatch.selected {
       border-color: #0066cc;
-      box-shadow: 0 0 0 2px white, 0 0 0 4px #0066cc;
+      box-shadow:
+        0 0 0 2px white,
+        0 0 0 4px #0066cc;
     }
 
     @media (prefers-color-scheme: dark) {

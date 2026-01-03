@@ -24,10 +24,18 @@ export const STANDARD_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
   // Undo/Redo
   { key: 'Control+Z', label: 'Ctrl+Z', description: '復原' },
   { key: 'Control+Y', label: 'Ctrl+Y', description: '重做' },
-  { key: 'Control+Shift+Z', label: 'Ctrl+Shift+Z', description: '重做（替代）' },
+  {
+    key: 'Control+Shift+Z',
+    label: 'Ctrl+Shift+Z',
+    description: '重做（替代）',
+  },
 
   // Lists
-  { key: 'Control+Shift+8', label: 'Ctrl+Shift+8', description: '項目符號列表' },
+  {
+    key: 'Control+Shift+8',
+    label: 'Ctrl+Shift+8',
+    description: '項目符號列表',
+  },
   { key: 'Control+Shift+7', label: 'Ctrl+Shift+7', description: '編號列表' },
 
   // Headings
@@ -55,7 +63,9 @@ export interface AriaAttributes {
 /**
  * Get ARIA attributes for editor content area
  */
-export function getEditorAriaAttributes(isEditable: boolean = true): AriaAttributes {
+export function getEditorAriaAttributes(
+  isEditable: boolean = true,
+): AriaAttributes {
   return {
     role: 'textbox',
     'aria-label': '豐富文字編輯器',
@@ -80,7 +90,7 @@ export function getToolbarAriaAttributes() {
  */
 export function getToolbarButtonAriaAttributes(
   label: string,
-  isPressed?: boolean
+  isPressed?: boolean,
 ): Record<string, string | boolean> {
   return {
     role: 'button',
@@ -131,7 +141,11 @@ function parseRGB(rgb: string): [number, number, number] {
   if (!match || match.length < 3) {
     return [0, 0, 0];
   }
-  return [parseInt(match[0], 10), parseInt(match[1], 10), parseInt(match[2], 10)];
+  return [
+    parseInt(match[0], 10),
+    parseInt(match[1], 10),
+    parseInt(match[2], 10),
+  ];
 }
 
 /**
@@ -143,7 +157,7 @@ export const FocusManagement = {
    */
   focusNext(container: HTMLElement): void {
     const focusableElements = container.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     ) as NodeListOf<HTMLElement>;
 
     if (focusableElements.length === 0) return;
@@ -157,7 +171,7 @@ export const FocusManagement = {
    */
   focusPrevious(container: HTMLElement): void {
     const focusableElements = container.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     ) as NodeListOf<HTMLElement>;
 
     if (focusableElements.length === 0) return;
@@ -173,7 +187,7 @@ export const FocusManagement = {
     if (event.key !== 'Tab') return;
 
     const focusableElements = container.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     ) as NodeListOf<HTMLElement>;
 
     if (focusableElements.length === 0) return;
@@ -236,7 +250,7 @@ export const SemanticHTML = {
   createHeading(
     text: string,
     level: 1 | 2 | 3 | 4 | 5 | 6 = 2,
-    id?: string
+    id?: string,
   ): HTMLHeadingElement {
     const element = document.createElement(`h${level}`);
     element.textContent = text;
@@ -273,7 +287,8 @@ export function isElementAccessible(element: HTMLElement): boolean {
   // Check for visible text or aria-label
   const hasText = (element.textContent?.trim().length ?? 0) > 0;
   const hasAriaLabel = (element.getAttribute('aria-label')?.length ?? 0) > 0;
-  const hasAriaLabelledBy = (element.getAttribute('aria-labelledby')?.length ?? 0) > 0;
+  const hasAriaLabelledBy =
+    (element.getAttribute('aria-labelledby')?.length ?? 0) > 0;
 
   return !!(hasText || hasAriaLabel || hasAriaLabelledBy);
 }
@@ -293,7 +308,7 @@ export function getAccessibilityScore(container: HTMLElement): number {
 
   // Check for buttons without accessible names
   const buttonsWithoutName = container.querySelectorAll(
-    'button:not([aria-label]):not(:has(*:not([class*="sr-only"])))'
+    'button:not([aria-label]):not(:has(*:not([class*="sr-only"])))',
   );
   if (buttonsWithoutName.length > 0) {
     score -= Math.min(buttonsWithoutName.length * 3, 15);
@@ -309,7 +324,9 @@ export function getAccessibilityScore(container: HTMLElement): number {
   // Check for proper heading hierarchy
   const headings = container.querySelectorAll('h1, h2, h3, h4, h5, h6');
   if (headings.length > 0) {
-    const headingLevels = Array.from(headings).map((h) => parseInt(h.tagName[1], 10));
+    const headingLevels = Array.from(headings).map((h) =>
+      parseInt(h.tagName[1], 10),
+    );
     for (let i = 1; i < headingLevels.length; i++) {
       if (headingLevels[i] - headingLevels[i - 1] > 1) {
         score -= 5; // Heading level skipped

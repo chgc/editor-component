@@ -78,7 +78,9 @@ export interface EditorConfig {
 /**
  * Get default editor configuration
  */
-export function getDefaultEditorConfig(overrides?: Partial<EditorConfig>): EditorConfig {
+export function getDefaultEditorConfig(
+  overrides?: Partial<EditorConfig>,
+): EditorConfig {
   return {
     autofocus: 'start',
     editable: true,
@@ -100,7 +102,23 @@ export function getExtensionsInfo(): ExtensionInfo[] {
   return [
     {
       name: 'StarterKit',
-      provides: ['doc', 'paragraph', 'text', 'bold', 'italic', 'underline', 'code', 'codeBlock', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'horizontalRule', 'hardBreak'],
+      provides: [
+        'doc',
+        'paragraph',
+        'text',
+        'bold',
+        'italic',
+        'underline',
+        'code',
+        'codeBlock',
+        'heading',
+        'bulletList',
+        'orderedList',
+        'listItem',
+        'blockquote',
+        'horizontalRule',
+        'hardBreak',
+      ],
     },
     {
       name: 'TextStyle',

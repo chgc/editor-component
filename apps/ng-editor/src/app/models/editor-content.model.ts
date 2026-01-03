@@ -141,8 +141,7 @@ export interface ImageData {
 export const MarkValidation = {
   color: (value: string): boolean =>
     /^(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{3}|rgb|hsl|[a-z]+)/.test(value),
-  fontSize: (value: string): boolean =>
-    /^\d+(px|rem|em|%|pt)$/.test(value),
+  fontSize: (value: string): boolean => /^\d+(px|rem|em|%|pt)$/.test(value),
   backgroundColor: (value: string): boolean =>
     /^(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{3}|rgb|hsl|[a-z]+)/.test(value),
 };
@@ -151,7 +150,12 @@ export const MarkValidation = {
  * Helper to validate ImageData
  */
 export function validateImageData(data: Partial<ImageData>): boolean {
-  return !!(data.src && data.alt && typeof data.src === 'string' && typeof data.alt === 'string');
+  return !!(
+    data.src &&
+    data.alt &&
+    typeof data.src === 'string' &&
+    typeof data.alt === 'string'
+  );
 }
 
 /**

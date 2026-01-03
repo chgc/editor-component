@@ -31,7 +31,7 @@ export class ImageHandlerService {
    */
   async processImage(
     file: File,
-    options?: ImageProcessOptions
+    options?: ImageProcessOptions,
   ): Promise<ImageData> {
     // Validate file
     this.validateFormat(file);
@@ -85,7 +85,7 @@ export class ImageHandlerService {
    */
   async compressImage(
     base64: string,
-    options?: ImageProcessOptions
+    options?: ImageProcessOptions,
   ): Promise<string> {
     return new Promise((resolve) => {
       const img = new Image();
@@ -144,7 +144,7 @@ export class ImageHandlerService {
 
     if (!allowedTypes.includes(file.type)) {
       throw new Error(
-        `Invalid image format: ${file.type}. Allowed: JPEG, PNG, WebP, GIF`
+        `Invalid image format: ${file.type}. Allowed: JPEG, PNG, WebP, GIF`,
       );
     }
   }
@@ -158,7 +158,7 @@ export class ImageHandlerService {
     if (file.size > maxSize) {
       const maxSizeMB = (maxSize / (1024 * 1024)).toFixed(1);
       throw new Error(
-        `Image size (${this.formatBytes(file.size)}) exceeds limit (${maxSizeMB}MB)`
+        `Image size (${this.formatBytes(file.size)}) exceeds limit (${maxSizeMB}MB)`,
       );
     }
   }
@@ -173,7 +173,9 @@ export class ImageHandlerService {
   /**
    * Get image dimensions from base64
    */
-  getImageDimensions(base64: string): Promise<{ width: number; height: number }> {
+  getImageDimensions(
+    base64: string,
+  ): Promise<{ width: number; height: number }> {
     return new Promise((resolve, reject) => {
       const img = new Image();
 
