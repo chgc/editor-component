@@ -6,7 +6,7 @@ test.describe('Rich Text Editor - Color & Font Size', () => {
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
     await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
-    await page.waitForSelector('.toolbar', { state: 'visible' });
+    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
     
     const editorContent = page.locator('.editor-content');
     await editorContent.click();

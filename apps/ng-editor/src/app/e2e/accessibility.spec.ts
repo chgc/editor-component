@@ -6,6 +6,7 @@ test.describe('Rich Text Editor - Accessibility', () => {
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
     await page.waitForSelector('.editor-content', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
   });
 
   test('should have proper ARIA attributes', async ({ page }) => {
@@ -20,9 +21,7 @@ test.describe('Rich Text Editor - Accessibility', () => {
   });
 
   test('should have accessible buttons with labels', async ({ page }) => {
-    // Wait for toolbar to render
-    await page.waitForSelector('.toolbar', { state: 'visible' });
-    
+    // Toolbar already waited in beforeEach
     const boldBtn = page.locator('button.btn-bold.toolbar-button');
     await expect(boldBtn).toHaveAttribute('aria-label', /粗體/);
 
@@ -60,9 +59,7 @@ test.describe('Rich Text Editor - Accessibility', () => {
   test('should have color picker with accessible attributes', async ({
     page,
   }) => {
-    // Wait for toolbar to render
-    await page.waitForSelector('.toolbar', { state: 'visible' });
-    
+    // Toolbar already waited in beforeEach
     const colorBtn = page.locator('app-color-picker .color-button');
     await expect(colorBtn).toHaveAttribute('aria-label', /文字顏色/);
   });

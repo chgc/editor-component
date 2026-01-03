@@ -6,7 +6,7 @@ test.describe('Rich Text Editor - Image Upload', () => {
     await page.goto('/');
     // Wait for Angular app and editor to initialize
     await page.waitForSelector('app-editor', { timeout: 10000 });
-    await page.waitForSelector('.toolbar', { state: 'visible' });
+    await page.waitForSelector('app-toolbar', { state: 'visible', timeout: 10000 });
   });
 
   test('should display image upload button', async ({ page }) => {
