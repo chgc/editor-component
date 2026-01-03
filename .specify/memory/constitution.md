@@ -59,6 +59,7 @@ Components MUST be small, focused on single responsibility, and use `ChangeDetec
 所有的問答與文件內容 MUST 使用台灣習慣用語及繁體中文呈現。All technical documentation and code comments MUST be in English (international standard). Process flows and architectures MUST be visualized using Mermaid diagram format when ASCII/text description is insufficient.
 
 **標準規定**:
+
 - 用戶對話：繁體中文，台灣習慣用語（例：「通知」而非「提醒」；「元件」而非「組件」；「函式庫」而非「庫」）
 - 程式碼與技術註解：English（全球標準，利於開源協作）
 - 流程圖表達：Mermaid 格式 `graph TD`、`sequenceDiagram`、`stateDiagram` 等
