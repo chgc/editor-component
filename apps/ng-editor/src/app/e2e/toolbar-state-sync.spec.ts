@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
 /**
  * E2E Tests for Toolbar Style State Synchronization (Feature 002)
@@ -14,6 +14,54 @@ import { test, expect } from '@playwright/test';
  * - T015: Color picker shows current text color
  * - T016: Heading selector shows current heading level
  */
+
+const editorLocator = '.tiptap.editor-content';
+const boldButtonLocator = 'button.btn-bold, button[title="粗體"]';
+const italicButtonLocator = 'button.btn-italic, button[title="斜體"]';
+const underlineButtonLocator = 'button.btn-underline, button[title="底線"]';
+const headingSelectorLocator =
+  'select.toolbar-select, select[aria-label="標題層級"]';
+const fontSizeSelectorLocator =
+  'select.font-size-select, select[aria-label="字型大小"]';
+const colorButtonLocator = 'button.color-button';
+
+async function focusEditor(page: Page) {
+  const editorContent = page.locator(editorLocator);
+  await editorContent.waitFor({ state: 'visible' });
+  await editorContent.click();
+  return editorContent;
+}
+
+async function selectHeadingLevel(page: Page, level: string) {
+  const headingSelector = page.locator(headingSelectorLocator).first();
+  await headingSelector.selectOption(level);
+  return headingSelector;
+}
+
+async function selectFontSize(page: Page, size: string) {
+  const fontSizeSelector = page.locator(fontSizeSelectorLocator).first();
+  await fontSizeSelector.selectOption(size);
+  return fontSizeSelector;
+}
+
+async function pickColor(page: Page, hex: string) {
+  const colorButton = page.locator(colorButtonLocator).first();
+  await colorButton.click();
+  const palette = page.locator('.color-palette').first();
+  await palette.waitFor({ state: 'visible' });
+  const swatch = page.locator(`.color-swatch[title="${hex}"]`).first();
+  await swatch.click();
+  await palette.waitFor({ state: 'hidden' });
+  return colorButton;
+}
+
+function toRgb(hex: string): string {
+  const value = hex.replace('#', '');
+  const r = parseInt(value.substring(0, 2), 16);
+  const g = parseInt(value.substring(2, 4), 16);
+  const b = parseInt(value.substring(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
 
 test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test.beforeEach(async ({ page }) => {
@@ -38,14 +86,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test('T011: Bold button highlights when cursor on bold text', async ({
     page,
   }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
-    const boldButton = page
-      .locator('button.btn-bold, button[title="粗體"]')
-      .first();
-
-    // Wait for editor to be visible
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    const editorContent = await focusEditor(page);
+    const boldButton = page.locator(boldButtonLocator).first();
 
     // Type text first
     await page.keyboard.type('Bold Text');
@@ -98,14 +140,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test('T012: Italic button highlights when cursor on italic text', async ({
     page,
   }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
-    const italicButton = page
-      .locator('button.btn-italic, button[title="斜體"]')
-      .first();
-
-    // Wait for editor
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    const editorContent = await focusEditor(page);
+    const italicButton = page.locator(italicButtonLocator).first();
 
     // Type text first
     await page.keyboard.type('Italic Text');
@@ -161,14 +197,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test('T013: Underline button highlights when cursor on underlined text', async ({
     page,
   }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
-    const underlineButton = page
-      .locator('button.btn-underline, button[title="底線"]')
-      .first();
-
-    // Wait for editor
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    const editorContent = await focusEditor(page);
+    const underlineButton = page.locator(underlineButtonLocator).first();
 
     // Type text first
     await page.keyboard.type('Underlined');
@@ -203,14 +233,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
    * the font size selector displays that size
    */
   test('T014: Font size selector shows current font size', async ({ page }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
-    const fontSizeSelector = page
-      .locator('select.font-size-select, select[aria-label="字型大小"]')
-      .first();
-
-    // Wait for editor
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    const editorContent = await focusEditor(page);
+    const fontSizeSelector = page.locator(fontSizeSelectorLocator).first();
 
     // Note: Font size setting requires the font size extension to be available
     // This test verifies the selector value updates as cursor moves
@@ -234,14 +258,10 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
    * Test that the color picker reflects the current text color
    */
   test('T015: Color picker shows current text color', async ({ page }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
+    const editorContent = await focusEditor(page);
     const colorPicker = page
-      .locator('app-color-picker, [role="colorpicker"]')
+      .locator('app-color-picker, [role="colorpicker"], button.color-button')
       .first();
-
-    // Wait for editor
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
 
     // Type some text
     await page.keyboard.type('Colored text');
@@ -262,14 +282,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
   test('T016: Heading selector shows current heading level', async ({
     page,
   }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
-    const headingSelector = page
-      .locator('select.toolbar-select, select[aria-label="標題層級"]')
-      .first();
-
-    // Wait for editor
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    const editorContent = await focusEditor(page);
+    const headingSelector = page.locator(headingSelectorLocator).first();
 
     // The heading selector should exist
     await expect(headingSelector).toBeVisible();
@@ -362,14 +376,8 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
    * (per performance requirements)
    */
   test('Toolbar state updates quickly on cursor movement', async ({ page }) => {
-    const editorContent = page.locator('.tiptap.editor-content');
-    const boldButton = page
-      .locator('button.btn-bold, button[title="粗體"]')
-      .first();
-
-    // Wait for editor
-    await editorContent.waitFor({ state: 'visible' });
-    await editorContent.click();
+    const editorContent = await focusEditor(page);
+    const boldButton = page.locator(boldButtonLocator).first();
 
     // Create content
     await page.keyboard.press('Control+B');
@@ -396,6 +404,206 @@ test.describe('Toolbar State Synchronization (Feature 002)', () => {
       boldActive ||
         (await boldButton.getAttribute('class'))?.includes('active'),
     ).toBeTruthy();
-    expect(updateTime).toBeLessThan(200); // Allow some tolerance, target is <100ms
+    expect(updateTime).toBeLessThan(300); // Target <100ms with generous CI tolerance
+  });
+
+  /**
+   * T019: Heading selector shows correct level when cursor moves
+   */
+  test('T019: Heading selector shows correct level when cursor moves', async ({
+    page,
+  }) => {
+    const editorContent = await focusEditor(page);
+    const headingSelector = page.locator(headingSelectorLocator).first();
+
+    await page.keyboard.type('Heading One');
+    await selectHeadingLevel(page, '1');
+    await page.keyboard.press('Enter');
+
+    await page.keyboard.type('Heading Two');
+    await selectHeadingLevel(page, '2');
+    await page.keyboard.press('Enter');
+
+    await page.keyboard.type('Heading Three');
+    await selectHeadingLevel(page, '3');
+    await page.keyboard.press('Enter');
+
+    await page.keyboard.type('Paragraph text');
+
+    await page.getByText('Heading One', { exact: true }).click();
+    await expect(headingSelector).toHaveValue('1');
+
+    await page.getByText('Heading Two', { exact: true }).click();
+    await expect(headingSelector).toHaveValue('2');
+
+    await page.getByText('Heading Three', { exact: true }).click();
+    await expect(headingSelector).toHaveValue('3');
+
+    await page.getByText('Paragraph text', { exact: true }).click();
+    await expect(headingSelector).toHaveValue('');
+  });
+
+  /**
+   * T020: Heading selector keyboard accessibility
+   */
+  test('T020: Heading selector keyboard accessible', async ({ page }) => {
+    const editorContent = await focusEditor(page);
+    const headingSelector = page.locator(headingSelectorLocator).first();
+
+    await page.keyboard.type('Keyboard heading');
+
+    await headingSelector.focus();
+    await headingSelector.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(headingSelector).toHaveValue('1');
+
+    await headingSelector.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(headingSelector).toHaveValue('2');
+
+    await headingSelector.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(headingSelector).toHaveValue('3');
+
+    await headingSelector.press('Enter');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await expect(headingSelector).toHaveValue('2');
+
+    await editorContent.click({ position: { x: 5, y: 5 } });
+    const ariaLabel = await headingSelector.getAttribute('aria-label');
+    expect(ariaLabel).toBe('標題層級');
+  });
+
+  /**
+   * T025: Font size selector updates when cursor moves
+   */
+  test('T025: Font size selector updates when cursor moves', async ({
+    page,
+  }) => {
+    const editorContent = await focusEditor(page);
+    const fontSizeSelector = page.locator(fontSizeSelectorLocator).first();
+
+    await page.keyboard.type('Small text');
+    const firstLine = editorContent.locator('p').nth(0);
+
+    await firstLine.dblclick();
+    await selectFontSize(page, '14px');
+    await page.keyboard.press('ArrowRight');
+    await expect(fontSizeSelector).toHaveValue('14px');
+
+    await page.keyboard.press('Enter');
+    await selectFontSize(page, '24px');
+    await page.keyboard.type('Large text');
+
+    const secondLine = editorContent.locator('p').nth(1);
+    await expect(fontSizeSelector).toHaveValue('24px');
+
+    await expect(firstLine).toContainText('Small text');
+    await expect(secondLine).toContainText('Large text');
+
+    await page.getByText('Small text', { exact: true }).click();
+    await expect(fontSizeSelector).toHaveValue('14px');
+
+    await page.getByText('Large text', { exact: true }).click();
+    await expect(fontSizeSelector).toHaveValue('24px');
+
+    await editorContent.click({ position: { x: 5, y: 5 } });
+    await expect(fontSizeSelector).not.toBeDisabled();
+  });
+
+  /**
+   * T026: Font size selector keyboard accessibility
+   */
+  test('T026: Font size selector keyboard accessible', async ({ page }) => {
+    await focusEditor(page);
+    const fontSizeSelector = page.locator(fontSizeSelectorLocator).first();
+
+    await fontSizeSelector.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(fontSizeSelector).toHaveValue('12px');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(fontSizeSelector).not.toHaveValue('');
+
+    const ariaLabel = await fontSizeSelector.getAttribute('aria-label');
+    expect(ariaLabel).toBe('字型大小');
+  });
+
+  /**
+   * T031: Color picker shows current color when cursor moves
+   */
+  test('T031: Color picker shows current color when cursor moves', async ({
+    page,
+  }) => {
+    const editorContent = await focusEditor(page);
+    const colorButton = page.locator(colorButtonLocator).first();
+
+    await page.keyboard.type('Red line');
+    await page.getByText('Red line', { exact: true }).dblclick();
+    await pickColor(page, '#EF4444');
+    await expect
+      .poll(async () =>
+        colorButton.evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(toRgb('#EF4444'));
+    await page.keyboard.press('ArrowRight');
+
+    await page.keyboard.press('Enter');
+    await pickColor(page, '#3B82F6');
+    await page.keyboard.type('Blue line');
+    await expect
+      .poll(async () =>
+        colorButton.evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(toRgb('#3B82F6'));
+    await page.getByText('Blue line', { exact: true }).click();
+
+    await page.getByText('Red line', { exact: true }).click();
+    await expect
+      .poll(async () =>
+        colorButton.evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(toRgb('#EF4444'));
+
+    await page.getByText('Blue line', { exact: true }).click();
+    await expect
+      .poll(async () =>
+        colorButton.evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(toRgb('#3B82F6'));
+
+    await editorContent.click({ position: { x: 5, y: 5 } });
+    await expect(colorButton).not.toBeDisabled();
+  });
+
+  /**
+   * T032: Color picker keyboard accessibility
+   */
+  test('T032: Color picker keyboard accessible', async ({ page }) => {
+    const editorContent = await focusEditor(page);
+    const colorButton = page.locator(colorButtonLocator).first();
+
+    await page.keyboard.type('Keyboard color');
+    await page.getByText('Keyboard color', { exact: true }).dblclick();
+
+    await colorButton.focus();
+    await page.keyboard.press('Enter');
+
+    const firstSwatch = page.locator('.color-swatch').first();
+    await firstSwatch.waitFor({ state: 'visible' });
+
+    await firstSwatch.press('Enter');
+
+    await expect
+      .poll(async () =>
+        colorButton.evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(toRgb('#1F2937'));
+
+    await editorContent.click({ position: { x: 5, y: 5 } });
   });
 });

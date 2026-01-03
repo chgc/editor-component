@@ -65,11 +65,19 @@
   background-color: #3b82f6;
   color: #ffffff;
   border-color: #3b82f6;
+  box-shadow:
+    0 0 0 1px #1d4ed8,
+    0 0 0 3px rgba(59, 130, 246, 0.35);
 }
 
 .toolbar-button.active:hover {
   background-color: #2563eb;
   border-color: #2563eb;
+}
+
+.toolbar-button.active:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
 }
 
 .toolbar-button:disabled {

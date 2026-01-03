@@ -110,7 +110,7 @@
   - Add active CSS class binding
   - Ensure each button renders current state
 
-- [ ] T017 [US1] Verify button styling supports "active" state in toolbar.component.css
+- [x] T017 [US1] Verify button styling supports "active" state in toolbar.component.css
   - Add CSS for active button appearance (press effect, highlight)
   - Ensure accessibility: focus outline visible
   - WCAG AA color contrast requirement
@@ -138,13 +138,13 @@
 
 **E2E Tests**:
 
-- [ ] T019 [P] [US2] E2E test: Heading selector shows correct level when cursor moves in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T019 [P] [US2] E2E test: Heading selector shows correct level when cursor moves in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Create editor with H1, H2, H3 headings
   - Position cursor in each heading
   - Verify select element shows correct option as selected
   - Verify updates within 100ms of cursor movement
 
-- [ ] T020 [P] [US2] E2E accessibility test: Heading selector keyboard accessible in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T020 [P] [US2] E2E accessibility test: Heading selector keyboard accessible in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Tab to heading selector
   - Open dropdown with Space/Enter
   - Arrow keys to select different level
@@ -188,13 +188,13 @@
 
 **E2E Tests**:
 
-- [ ] T025 [P] [US3] E2E test: Font size selector updates when cursor moves in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T025 [P] [US3] E2E test: Font size selector updates when cursor moves in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Create editor with multiple font sizes
   - Position cursor in each sized text
   - Verify select element shows correct option
   - Verify updates within 100ms
 
-- [ ] T026 [P] [US3] E2E accessibility test: Font size selector keyboard accessible in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T026 [P] [US3] E2E accessibility test: Font size selector keyboard accessible in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Tab navigation works
   - Dropdown opens with keyboard
   - Selection changes with arrow keys
@@ -238,13 +238,13 @@
 
 **E2E Tests**:
 
-- [ ] T031 [P] [US4] E2E test: Color picker shows current color when cursor moves in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T031 [P] [US4] E2E test: Color picker shows current color when cursor moves in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Create editor with colored text
   - Position cursor in each color
   - Verify color picker component displays correct color
   - Verify updates within 100ms
 
-- [ ] T032 [P] [US4] E2E accessibility test: Color picker keyboard and screen reader accessible in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
+- [x] T032 [P] [US4] E2E accessibility test: Color picker keyboard and screen reader accessible in apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts
   - Color picker receives focus
   - Color selection works with keyboard
   - Screen reader announces color changes
@@ -284,27 +284,27 @@
   - Update class docstring with feature description
   - Document event wiring
 
-- [ ] T038 [P] Performance review
+- [x] T038 [P] Performance review
   - Verify state queries complete in <5ms
   - Check for unnecessary re-renders (OnPush should prevent)
   - Profile cursor movement handling
   - Target: toolbar updates within 100ms
 
-- [ ] T039 [P] Update EditorStateService documentation (if modified)
+- [x] T039 [P] Update EditorStateService documentation (if modified)
   - Document new state tracking capabilities
   - Add examples of state queries
 
-- [ ] T040 Run quickstart.md validation
+- [x] T040 Run quickstart.md validation
   - Follow implementation steps from quickstart.md
   - Verify all code examples work as documented
   - Update quickstart if any steps need clarification
 
-- [ ] T041 [P] Final E2E test verification
+- [x] T041 [P] Final E2E test verification
   - Run all toolbar-state-sync.spec.ts tests
   - Verify no flakiness with multiple runs
   - Confirm all accessibility checks pass
 
-- [ ] T042 [P] Documentation
+- [x] T042 [P] Documentation
   - Add toolbar state synchronization to README if applicable
   - Document any new utilities exported from app/utils/
   - Update API documentation

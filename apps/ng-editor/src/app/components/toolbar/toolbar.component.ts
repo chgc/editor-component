@@ -133,9 +133,28 @@ export class ToolbarComponent {
             this.isItalicActive.set(isItalic);
             this.isUnderlineActive.set(isUnderline);
 
-            const attrs = ed.getAttributes('textStyle');
-            this.currentColor.set(attrs['color'] || null);
-            this.currentFontSize.set(attrs['fontSize'] || null);
+            const selection = ed.state.selection;
+            const hasStoredMarks = !!ed.state.storedMarks?.length;
+            const textStyleAttrs =
+              !selection.empty || !hasStoredMarks
+                ? ed.getAttributes('textStyle') || {}
+                : {};
+            const { $from } = selection;
+            const textStyleMark =
+              $from.nodeBefore?.marks?.find(
+                (mark) => mark.type.name === 'textStyle',
+              ) ||
+              $from.nodeAfter?.marks?.find(
+                (mark) => mark.type.name === 'textStyle',
+              );
+
+            const resolvedAttrs = {
+              ...textStyleAttrs,
+              ...(textStyleMark?.attrs || {}),
+            };
+
+            this.currentColor.set(resolvedAttrs['color'] || null);
+            this.currentFontSize.set(resolvedAttrs['fontSize'] || null);
 
             // Check heading levels
             let headingLevel: HeadingLevel | null = null;

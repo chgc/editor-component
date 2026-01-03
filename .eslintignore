@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+out-tsc/
+coverage/
+.nx/cache/
+.nx/workspace-data/
+.angular/
+playwright-report/

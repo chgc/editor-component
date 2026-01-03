@@ -5,6 +5,7 @@ import { EditorDocument, ContentNode, createEmptyDocument } from '../models';
 /**
  * EditorStateService - Manages editor state using Angular signals
  * Provides reactive state management for content, selection, focus, and character count
+ * Exposes history availability (undo/redo) that the toolbar uses for Feature 002 state sync
  * Uses signals for reactivity with change detection automatically triggered
  */
 @Injectable({

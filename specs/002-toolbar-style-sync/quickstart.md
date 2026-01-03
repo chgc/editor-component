@@ -241,6 +241,21 @@ test('toolbar highlights bold button when cursor on bold text', async ({ page })
 - [ ] Keyboard navigation works on all controls
 - [ ] Screen readers announce button states
 
+## Toolbar State Sync Validation (Feature 002)
+
+快速驗證步驟：
+
+1. `npm test` - 確認單元測試（含 ToolbarComponent）全數通過。
+2. `npx playwright test apps/ng-editor/src/app/e2e/toolbar-state-sync.spec.ts` - 確認 E2E 場景（標題層級、字型大小、色彩、鍵盤可及性與效能）通過。
+3. 游標移動到不同格式的文字時，工具列上的：
+
+- 粗體/斜體/底線按鈕會即時醒目。
+- 標題下拉選單會顯示正確的 H1/H2/H3 或正文。
+- 字型大小下拉選單會顯示目前大小。
+- 色彩按鈕背景會反映目前文字顏色。
+
+4. 在鍵盤操作下（Tab/Enter/Arrow），上述控制項皆可操作並更新狀態。
+
 ---
 
 ## Key Files to Modify
