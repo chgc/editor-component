@@ -22,10 +22,15 @@
     class="editor-content"
     [class.editor-saving]="isSaving()"
     [class.editor-error]="!!error()"
+    [class.editor-dragging]="isDragging()"
     [attr.data-placeholder]="placeholder()"
     [attr.aria-disabled]="!editable()"
     role="textbox"
     [attr.aria-multiline]="true"
+    (drop)="onDrop($event)"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (paste)="onPaste($event)"
   ></div>
 
   <!-- Status bar -->

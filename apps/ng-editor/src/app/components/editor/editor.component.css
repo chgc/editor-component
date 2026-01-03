@@ -60,6 +60,12 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
+.editor-content.editor-dragging {
+  background-color: #eff6ff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), inset 0 0 0 2px #93c5fd;
+}
+
 /* Placeholder text (via CSS pseudo-element) */
 .editor-content:empty::before {
   content: attr(data-placeholder);

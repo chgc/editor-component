@@ -10,6 +10,7 @@ import { Editor } from '@tiptap/core';
 import { DEFAULT_COLORS, DEFAULT_FONT_SIZES, HeadingLevel } from '../../models';
 import { ColorPickerComponent } from '../color-picker/color-picker.component';
 import { FontSizePickerComponent } from '../font-size-picker/font-size-picker.component';
+import { ImageUploadComponent } from '../image-upload/image-upload.component';
 
 /**
  * ToolbarComponent - Rich text editor formatting toolbar
@@ -29,7 +30,7 @@ import { FontSizePickerComponent } from '../font-size-picker/font-size-picker.co
 @Component({
   selector: 'app-toolbar',
   standalone: true,
-  imports: [CommonModule, ColorPickerComponent, FontSizePickerComponent],
+  imports: [CommonModule, ColorPickerComponent, FontSizePickerComponent, ImageUploadComponent],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

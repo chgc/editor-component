@@ -4,6 +4,7 @@ import {
   OnDestroy,
   ViewChild,
   ElementRef,
+  HostListener,
   input,
   output,
   signal,
@@ -15,6 +16,7 @@ import { EditorView } from '@tiptap/pm/view';
 import { EditorDocument, createEmptyDocument } from '../../models';
 import { EditorStateService } from '../../services/editor-state.service';
 import { StorageService } from '../../services/storage.service';
+import { ImageHandlerService } from '../../services/image-handler.service';
 import { getEditorExtensions, getEditorProps } from '../../utils/editor-extensions';
 import { getEditorAriaAttributes } from '../../utils/accessibility-helpers';
 import { ToolbarComponent } from '../toolbar/toolbar.component';
@@ -64,10 +66,12 @@ export class EditorComponent implements OnInit, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly characterCount = signal<number>(0);
   readonly wordCount = signal<number>(0);
+  readonly isDragging = signal<boolean>(false);
 
   constructor(
     private editorStateService: EditorStateService,
-    private storageService: StorageService
+    private storageService: StorageService,
+    private imageHandlerService: ImageHandlerService
   ) {}
 
   ngOnInit(): void {
@@ -520,4 +524,93 @@ export class EditorComponent implements OnInit, OnDestroy {
 
     return false;
   }
+
+  /**
+   * Handle drag over event
+   */
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.dataTransfer!.dropEffect = 'copy';
+    this.isDragging.set(true);
+  }
+
+  /**
+   * Handle drag leave event
+   */
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+  }
+
+  /**
+   * Handle drop event for images
+   */
+  async onDrop(event: DragEvent): Promise<void> {
+    event.preventDefault();
+    this.isDragging.set(false);
+
+    if (!this.editor || !event.dataTransfer) return;
+
+    const files = event.dataTransfer.files;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+
+      // Check if it's an image
+      if (file.type.startsWith('image/')) {
+        await this.insertImage(file);
+      }
+    }
+  }
+
+  /**
+   * Handle paste event for images
+   */
+  async onPaste(event: ClipboardEvent): Promise<void> {
+    const items = event.clipboardData?.items;
+    if (!items) return;
+
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        event.preventDefault();
+        const file = items[i].getAsFile();
+        if (file) {
+          await this.insertImage(file);
+        }
+      }
+    }
+  }
+
+  /**
+   * Insert image from file
+   */
+  private async insertImage(file: File): Promise<void> {
+    if (!this.editor) return;
+
+    try {
+      // Validate
+      if (!this.imageHandlerService.validateFormat(file.type)) {
+        this.error.set('不支援的圖片格式');
+        return;
+      }
+
+      if (!this.imageHandlerService.validateSize(file.size)) {
+        this.error.set('圖片大小超過 5MB');
+        return;
+      }
+
+      // Process
+      const imageData = await this.imageHandlerService.processImage(file);
+
+      // Insert
+      this.editor
+        .chain()
+        .focus()
+        .setImage({ src: imageData.src, alt: imageData.alt || '拖放圖片' })
+        .run();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '圖片上傳失敗';
+      this.error.set(message);
+    }
+  }
 }
+

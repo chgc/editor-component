@@ -34,8 +34,12 @@ export class ImageHandlerService {
     options?: ImageProcessOptions,
   ): Promise<ImageData> {
     // Validate file
-    this.validateFormat(file);
-    this.validateSize(file);
+    if (!this.validateFormat(file)) {
+      throw new Error('不支援的圖片格式。請使用 JPEG、PNG、WebP 或 GIF。');
+    }
+    if (!this.validateSize(file)) {
+      throw new Error('圖片大小超過 5MB 限制。');
+    }
 
     // Convert to base64
     const base64 = await this.convertToBase64(file);
@@ -139,28 +143,19 @@ export class ImageHandlerService {
    * Validate image format (MIME type)
    * Allowed: image/jpeg, image/png, image/webp, image/gif
    */
-  validateFormat(file: File): void {
+  validateFormat(fileOrMimeType: File | string): boolean {
+    const mimeType = typeof fileOrMimeType === 'string' ? fileOrMimeType : fileOrMimeType.type;
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-
-    if (!allowedTypes.includes(file.type)) {
-      throw new Error(
-        `Invalid image format: ${file.type}. Allowed: JPEG, PNG, WebP, GIF`,
-      );
-    }
+    return allowedTypes.includes(mimeType);
   }
 
   /**
    * Validate image file size
    */
-  validateSize(file: File, maxSizeBytes?: number): void {
+  validateSize(fileOrSize: File | number, maxSizeBytes?: number): boolean {
+    const size = typeof fileOrSize === 'number' ? fileOrSize : fileOrSize.size;
     const maxSize = maxSizeBytes || this.MAX_IMAGE_SIZE;
-
-    if (file.size > maxSize) {
-      const maxSizeMB = (maxSize / (1024 * 1024)).toFixed(1);
-      throw new Error(
-        `Image size (${this.formatBytes(file.size)}) exceeds limit (${maxSizeMB}MB)`,
-      );
-    }
+    return size <= maxSize;
   }
 
   /**
