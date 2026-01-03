@@ -252,13 +252,14 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
           // Initialize with loaded document
           this.initializeEditorWithContent(doc);
         } else {
-          console.warn(`Document ${id} not found in storage`);
-          this.initializeEditor(); // Initialize with empty
+          // Document not found, initialize with empty document
+          this.initializeEditorWithContent(createEmptyDocument());
         }
       })
       .catch((error) => {
-        this.error.set(`Failed to load document: ${error.message}`);
-        this.initializeEditor(); // Initialize with empty on error
+        console.error(`Failed to load document: ${error.message}`);
+        // Initialize with empty on error
+        this.initializeEditorWithContent(createEmptyDocument());
       });
   }
 
