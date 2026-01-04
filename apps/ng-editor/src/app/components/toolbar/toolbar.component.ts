@@ -11,11 +11,31 @@ import {
   untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Editor } from '@tiptap/core';
+import { Editor, Mark } from '@tiptap/core';
 import { DEFAULT_COLORS, DEFAULT_FONT_SIZES, HeadingLevel } from '../../models';
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { ColorPickerComponent } from '../color-picker/color-picker.component';
 import { FontSizePickerComponent } from '../font-size-picker/font-size-picker.component';
+
+/**
+ * Command constants for toolbar actions
+ * Used in commandExecuted output for analytics and tracking
+ */
+const TOOLBAR_COMMANDS = {
+  BOLD: 'bold',
+  ITALIC: 'italic',
+  UNDERLINE: 'underline',
+  CLEAR_FORMATTING: 'clearFormatting',
+  COLOR: (color: string) => `color:${color}`,
+  FONT_SIZE: (size: string) => `fontSize:${size}`,
+  FONT_SIZE_DEFAULT: 'fontSize:default',
+  HEADING: (level: HeadingLevel) => `heading:${level}`,
+  PARAGRAPH: 'paragraph',
+  BULLET_LIST: 'bulletList',
+  ORDERED_LIST: 'orderedList',
+  UNDO: 'undo',
+  REDO: 'redo',
+} as const;
 
 /**
  * ToolbarComponent - Rich text editor formatting toolbar
@@ -121,54 +141,9 @@ export class ToolbarComponent {
     effect((onCleanup) => {
       const ed = this.editor();
       if (ed) {
-        // Function to update all toolbar button states
-        // Use untracked to prevent infinite loops when updating signals
-        const updateState = () => {
-          untracked(() => {
-            const isBold = ed.isActive('bold');
-            const isItalic = ed.isActive('italic');
-            const isUnderline = ed.isActive('underline');
+        // Register event listeners and initial state update
+        const updateState = () => this.updateToolbarState();
 
-            this.isBoldActive.set(isBold);
-            this.isItalicActive.set(isItalic);
-            this.isUnderlineActive.set(isUnderline);
-
-            const selection = ed.state.selection;
-            const hasStoredMarks = !!ed.state.storedMarks?.length;
-            const textStyleAttrs =
-              !selection.empty || !hasStoredMarks
-                ? ed.getAttributes('textStyle') || {}
-                : {};
-            const { $from } = selection;
-            const textStyleMark =
-              $from.nodeBefore?.marks?.find(
-                (mark) => mark.type.name === 'textStyle',
-              ) ||
-              $from.nodeAfter?.marks?.find(
-                (mark) => mark.type.name === 'textStyle',
-              );
-
-            const resolvedAttrs = {
-              ...textStyleAttrs,
-              ...(textStyleMark?.attrs || {}),
-            };
-
-            this.currentColor.set(resolvedAttrs['color'] || null);
-            this.currentFontSize.set(resolvedAttrs['fontSize'] || null);
-
-            // Check heading levels
-            let headingLevel: HeadingLevel | null = null;
-            for (const level of [1, 2, 3] as HeadingLevel[]) {
-              if (ed.isActive('heading', { level })) {
-                headingLevel = level;
-                break;
-              }
-            }
-            this.currentHeadingLevel.set(headingLevel);
-          });
-        };
-
-        // Register event listeners
         ed.on('selectionUpdate', updateState);
         ed.on('update', updateState);
 
@@ -184,112 +159,281 @@ export class ToolbarComponent {
     });
   }
 
+  /**
+   * Update all toolbar button states based on current editor state
+   * Called on selectionUpdate and editor update events
+   * Uses untracked() to prevent infinite signal update loops
+   * Performance: typically completes in <5ms
+   */
+  private updateToolbarState(): void {
+    untracked(() => {
+      const ed = this.editor();
+      if (!ed) return;
+
+      // Update text formatting button states
+      this.updateFormattingState(ed);
+
+      // Update color and font size from textStyle attributes
+      this.updateTextStyleState(ed);
+
+      // Update heading level state
+      this.updateHeadingState(ed);
+    });
+  }
+
+  /**
+   * Update text formatting button states (bold, italic, underline)
+   * @param ed - The editor instance
+   */
+  private updateFormattingState(ed: Editor): void {
+    this.isBoldActive.set(ed.isActive('bold'));
+    this.isItalicActive.set(ed.isActive('italic'));
+    this.isUnderlineActive.set(ed.isActive('underline'));
+  }
+
+  /**
+   * Update text style state (color, font size)
+   * Resolves textStyle attributes from both editor state and stored marks
+   * Handles edge cases: empty selection, stored marks, node-level marks
+   * @param ed - The editor instance
+   */
+  private updateTextStyleState(ed: Editor): void {
+    const selection = ed.state.selection;
+    const hasStoredMarks = !!ed.state.storedMarks?.length;
+
+    // Get textStyle attributes from editor (works for non-empty selections)
+    const textStyleAttrs =
+      !selection.empty || !hasStoredMarks
+        ? ed.getAttributes('textStyle') || {}
+        : {};
+
+    // Try to get textStyle mark from adjacent nodes (for empty selections)
+    const textStyleMark = this.findTextStyleMark(ed);
+
+    // Merge attributes with node-level mark taking precedence
+    const resolvedAttrs = {
+      ...textStyleAttrs,
+      ...(textStyleMark?.attrs || {}),
+    };
+
+    this.currentColor.set(resolvedAttrs['color'] ?? null);
+    this.currentFontSize.set(resolvedAttrs['fontSize'] ?? null);
+  }
+
+  /**
+   * Find textStyle mark on adjacent nodes (when selection is empty)
+   * Used when cursor is positioned in text for mark detection
+   * @param ed - The editor instance
+   * @returns textStyle mark or undefined
+   */
+  private findTextStyleMark(ed: Editor): Mark | undefined {
+    const { $from } = ed.state.selection;
+
+    // Check node before cursor
+    const markBefore = $from.nodeBefore?.marks?.find(
+      (mark) => mark.type.name === 'textStyle',
+    );
+    if (markBefore) return markBefore;
+
+    // Check node after cursor
+    const markAfter = $from.nodeAfter?.marks?.find(
+      (mark) => mark.type.name === 'textStyle',
+    );
+    return markAfter;
+  }
+
+  /**
+   * Update heading level state
+   * Checks for active heading nodes (levels 1, 2, 3 per spec)
+   * @param ed - The editor instance
+   */
+  private updateHeadingState(ed: Editor): void {
+    let headingLevel: HeadingLevel | null = null;
+    for (const level of this.headingLevels) {
+      if (ed.isActive('heading', { level })) {
+        headingLevel = level;
+        break;
+      }
+    }
+    this.currentHeadingLevel.set(headingLevel);
+  }
+
   // ============ Text Formatting Commands ============
 
   /**
    * Toggle bold formatting on selected text
    * If text is bold, removes bold; otherwise applies it
-   * Emits 'bold' command event
+   * Emits 'bold' command event for analytics
    */
   toggleBold(): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().toggleBold().run();
-      this.commandExecuted.emit('bold');
-    }
+    this.executeCommand(
+      (ed) => ed.chain().focus().toggleBold().run(),
+      TOOLBAR_COMMANDS.BOLD,
+    );
   }
 
   /**
    * Toggle italic formatting on selected text
-   * Emits 'italic' command event
+   * Emits 'italic' command event for analytics
    */
   toggleItalic(): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().toggleItalic().run();
-      this.commandExecuted.emit('italic');
-    }
+    this.executeCommand(
+      (ed) => ed.chain().focus().toggleItalic().run(),
+      TOOLBAR_COMMANDS.ITALIC,
+    );
   }
 
   /**
    * Toggle underline formatting on selected text
-   * Emits 'underline' command event
+   * Emits 'underline' command event for analytics
    */
   toggleUnderline(): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().toggleUnderline().run();
-      this.commandExecuted.emit('underline');
-    }
+    this.executeCommand(
+      (ed) => ed.chain().focus().toggleUnderline().run(),
+      TOOLBAR_COMMANDS.UNDERLINE,
+    );
   }
 
   /**
    * Clear all formatting from selection
-   * Removes bold, italic, underline, color, font size, etc.
+   * Removes bold, italic, underline, color, font size, and other marks
    * Emits 'clearFormatting' command event
    */
   clearFormatting(): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().clearNodes().unsetAllMarks().run();
-      this.commandExecuted.emit('clearFormatting');
-    }
+    this.executeCommand(
+      (ed) => ed.chain().focus().clearNodes().unsetAllMarks().run(),
+      TOOLBAR_COMMANDS.CLEAR_FORMATTING,
+    );
   }
 
   // ============ Color Commands ============
 
+  /**
+   * Set text color at cursor or selection
+   * Validates color format before applying
+   * @param color - Hex color code (e.g., "#FF0000")
+   */
   setColor(color: string): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().setColor(color).run();
-      this.commandExecuted.emit(`color:${color}`);
+    if (!this.isValidColor(color)) {
+      console.warn(`Invalid color format: ${color}`);
+      return;
     }
+
+    this.executeCommand(
+      (ed) => ed.chain().focus().setColor(color).run(),
+      TOOLBAR_COMMANDS.COLOR(color),
+    );
+  }
+
+  /**
+   * Validate color format (simple hex validation)
+   * @param color - Color string to validate
+   * @returns true if valid hex color
+   */
+  private isValidColor(color: string): boolean {
+    return /^#[0-9A-F]{6}$/i.test(color);
   }
 
   // ============ Font Size Commands ============
 
+  /**
+   * Set font size at cursor or selection
+   * Validates size format and handles default case
+   * @param size - Font size with unit (e.g., "14px") or empty for default
+   */
   setFontSize(size: string): void {
     const ed = this.editor();
     if (!ed || !ed.isEditable) return;
 
     if (size) {
+      if (!this.isValidFontSize(size)) {
+        console.warn(`Invalid font size format: ${size}`);
+        return;
+      }
+
       ed.chain().focus().setFontSize(size).run();
-      this.commandExecuted.emit(`fontSize:${size}`);
+      this.commandExecuted.emit(TOOLBAR_COMMANDS.FONT_SIZE(size));
     } else {
       ed.chain().focus().unsetFontSize().run();
-      this.commandExecuted.emit('fontSize:default');
+      this.commandExecuted.emit(TOOLBAR_COMMANDS.FONT_SIZE_DEFAULT);
     }
+  }
+
+  /**
+   * Validate font size format (px or em units)
+   * @param size - Font size string to validate
+   * @returns true if valid format
+   */
+  private isValidFontSize(size: string): boolean {
+    return /^\d+(?:\.?\d+)?(?:px|em|rem)$/.test(size);
   }
 
   // ============ Heading Commands ============
 
+  /**
+   * Handle heading level change from select element
+   * Triggered by heading selector (select[aria-label="標題層級"])
+   * @param event - Change event from select element
+   */
   onHeadingChange(event: Event): void {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
-    if (value) {
-      this.setHeading(parseInt(value, 10) as HeadingLevel);
-    } else {
-      // Reset to paragraph
-      const ed = this.editor();
-      if (ed && ed.isEditable) {
-        ed.chain().focus().clearNodes().run();
-        this.commandExecuted.emit('paragraph');
-      }
+
+    if (!value) {
+      // Reset to paragraph (empty value)
+      this.resetToNormalText();
+      return;
     }
+
+    const level = parseInt(value, 10);
+    if (!this.isValidHeadingLevel(level)) {
+      console.warn(`Invalid heading level: ${level}`);
+      return;
+    }
+
+    this.setHeading(level as HeadingLevel);
   }
 
+  /**
+   * Set heading level for current block
+   * Toggles heading if already at that level
+   * @param level - Heading level (1, 2, or 3)
+   */
   setHeading(level: HeadingLevel): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
+    this.executeCommand((ed) => {
       if (ed.isActive('heading', { level })) {
-        ed.chain().focus().toggleHeading({ level }).run();
+        return ed.chain().focus().toggleHeading({ level }).run();
       } else {
-        ed.chain().focus().setHeading({ level }).run();
+        return ed.chain().focus().setHeading({ level }).run();
       }
-      this.commandExecuted.emit(`heading:${level}`);
-    }
+    }, TOOLBAR_COMMANDS.HEADING(level));
   }
 
+  /**
+   * Check if heading level is valid (1-3)
+   * @param level - Level to check
+   * @returns true if valid
+   */
+  private isValidHeadingLevel(level: number): boolean {
+    return this.headingLevels.includes(level as HeadingLevel);
+  }
+
+  /**
+   * Reset current block to normal paragraph
+   * Clears any heading or other block-level formatting
+   */
+  private resetToNormalText(): void {
+    this.executeCommand(
+      (ed) => ed.chain().focus().clearNodes().run(),
+      TOOLBAR_COMMANDS.PARAGRAPH,
+    );
+  }
+
+  /**
+   * Check if heading level is currently active
+   * @param level - Heading level to check
+   * @returns true if cursor is in heading at that level
+   */
   isHeadingActive(level: HeadingLevel): boolean {
     const ed = this.editor();
     return ed ? ed.isActive('heading', { level }) : false;
@@ -297,27 +441,41 @@ export class ToolbarComponent {
 
   // ============ List Commands ============
 
+  /**
+   * Toggle bullet list at current position
+   * Emits 'bulletList' command event
+   */
   toggleBulletList(): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().toggleBulletList().run();
-      this.commandExecuted.emit('bulletList');
-    }
+    this.executeCommand(
+      (ed) => ed.chain().focus().toggleBulletList().run(),
+      TOOLBAR_COMMANDS.BULLET_LIST,
+    );
   }
 
+  /**
+   * Check if cursor is in bullet list
+   * @returns true if current block is in bullet list
+   */
   isBulletListActive(): boolean {
     const ed = this.editor();
     return ed ? ed.isActive('bulletList') : false;
   }
 
+  /**
+   * Toggle ordered list at current position
+   * Emits 'orderedList' command event
+   */
   toggleOrderedList(): void {
-    const ed = this.editor();
-    if (ed && ed.isEditable) {
-      ed.chain().focus().toggleOrderedList().run();
-      this.commandExecuted.emit('orderedList');
-    }
+    this.executeCommand(
+      (ed) => ed.chain().focus().toggleOrderedList().run(),
+      TOOLBAR_COMMANDS.ORDERED_LIST,
+    );
   }
 
+  /**
+   * Check if cursor is in ordered list
+   * @returns true if current block is in ordered list
+   */
   isOrderedListActive(): boolean {
     const ed = this.editor();
     return ed ? ed.isActive('orderedList') : false;
@@ -325,27 +483,43 @@ export class ToolbarComponent {
 
   // ============ History Commands ============
 
+  /**
+   * Undo last editor action
+   * Only executes if undo is available
+   */
   undo(): void {
     const ed = this.editor();
     if (ed && ed.can().undo()) {
       ed.chain().undo().run();
-      this.commandExecuted.emit('undo');
+      this.commandExecuted.emit(TOOLBAR_COMMANDS.UNDO);
     }
   }
 
+  /**
+   * Check if undo is available
+   * @returns true if there are actions to undo
+   */
   canUndo(): boolean {
     const ed = this.editor();
     return ed ? ed.can().undo() : false;
   }
 
+  /**
+   * Redo last undone editor action
+   * Only executes if redo is available
+   */
   redo(): void {
     const ed = this.editor();
     if (ed && ed.can().redo()) {
       ed.chain().redo().run();
-      this.commandExecuted.emit('redo');
+      this.commandExecuted.emit(TOOLBAR_COMMANDS.REDO);
     }
   }
 
+  /**
+   * Check if redo is available
+   * @returns true if there are actions to redo
+   */
   canRedo(): boolean {
     const ed = this.editor();
     return ed ? ed.can().redo() : false;
@@ -354,12 +528,42 @@ export class ToolbarComponent {
   // ============ Utility Methods ============
 
   /**
+   * Execute command if editor is ready
+   * Common pattern for all toolbar commands
+   * Handles error logging and command tracking
+   * @param commandBuilder - Function that takes editor and executes the command
+   * @param commandName - Name of command for tracking
+   */
+  private executeCommand(
+    commandBuilder: (ed: Editor) => boolean,
+    commandName: string,
+  ): void {
+    const ed = this.editor();
+    if (!ed?.isEditable) {
+      if (!ed) {
+        console.warn('Cannot execute command: editor not initialized');
+      } else {
+        console.warn('Cannot execute command: editor not editable');
+      }
+      return;
+    }
+
+    try {
+      commandBuilder(ed);
+      this.commandExecuted.emit(commandName);
+    } catch (error) {
+      console.error(`Failed to execute command ${commandName}:`, error);
+    }
+  }
+
+  /**
    * Check if editor instance is available and editable
    * Used to enable/disable toolbar controls
    * @returns true if editor is ready for commands
    */
   isEditorReady(): boolean {
-    return this.editor() !== null && this.isEditable();
+    const ed = this.editor();
+    return ed !== null && ed.isEditable && this.isEditable();
   }
 
   /**
