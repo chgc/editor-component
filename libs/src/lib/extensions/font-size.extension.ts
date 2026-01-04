@@ -9,8 +9,8 @@ declare module '@tiptap/core' {
   }
 }
 
-// FontSize extension adds font-size styling via textStyle mark
-export const FontSize = Extension.create({
+// FontSizeExtension - adds font-size styling via textStyle mark
+export const FontSizeExtension = Extension.create({
   name: 'fontSize',
 
   addOptions() {
