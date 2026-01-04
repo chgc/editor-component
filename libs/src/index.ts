@@ -5,7 +5,8 @@
  * - Models: Editor content, formatting state, and types
  * - Extensions: Custom Tiptap extensions for text styling
  * - Utils: Accessibility helpers and editor configuration
- * - Editor Component: Main rich text editor component
+ * - Services: Editor state, image handling, and storage management
+ * - Components: Rich text editor and toolbar (coming soon)
  */
 
 // Models
@@ -17,5 +18,9 @@ export * from './lib/extensions';
 // Utils
 export * from './lib/utils';
 
-// Editor Component (when ready)
+// Services
+export * from './lib/services';
+
+// Components (when ready)
 // export * from './lib/editor/editor';
+// export * from './lib/toolbar/toolbar';
