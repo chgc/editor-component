@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Editor, Mark } from '@tiptap/core';
+import { Editor } from '@tiptap/core';
 import { DEFAULT_COLORS, DEFAULT_FONT_SIZES, HeadingLevel } from '../../models';
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { ColorPickerComponent } from '../color-picker/color-picker.component';
@@ -208,12 +208,12 @@ export class ToolbarComponent {
         : {};
 
     // Try to get textStyle mark from adjacent nodes (for empty selections)
-    const textStyleMark = this.findTextStyleMark(ed);
+    const markAttrs = this.findTextStyleMark(ed) || {};
 
     // Merge attributes with node-level mark taking precedence
     const resolvedAttrs = {
       ...textStyleAttrs,
-      ...(textStyleMark?.attrs || {}),
+      ...markAttrs,
     };
 
     this.currentColor.set(resolvedAttrs['color'] ?? null);
@@ -224,22 +224,28 @@ export class ToolbarComponent {
    * Find textStyle mark on adjacent nodes (when selection is empty)
    * Used when cursor is positioned in text for mark detection
    * @param ed - The editor instance
-   * @returns textStyle mark or undefined
+   * @returns textStyle mark attributes or undefined
    */
-  private findTextStyleMark(ed: Editor): Mark | undefined {
+  private findTextStyleMark(ed: Editor): Record<string, unknown> | undefined {
     const { $from } = ed.state.selection;
 
     // Check node before cursor
     const markBefore = $from.nodeBefore?.marks?.find(
       (mark) => mark.type.name === 'textStyle',
     );
-    if (markBefore) return markBefore;
+    if (markBefore) {
+      return markBefore.attrs as Record<string, unknown>;
+    }
 
     // Check node after cursor
     const markAfter = $from.nodeAfter?.marks?.find(
       (mark) => mark.type.name === 'textStyle',
     );
-    return markAfter;
+    if (markAfter) {
+      return markAfter.attrs as Record<string, unknown>;
+    }
+
+    return undefined;
   }
 
   /**
