@@ -50,6 +50,30 @@
     </button>
   </div>
 
+  <!-- Color & Font Size Group -->
+  <div class="toolbar-group">
+    <app-color-picker
+      [editor]="editor()"
+      [colors]="colors"
+      [currentColor]="getCurrentColor()"
+      (colorSelected)="setColor($event)"
+    ></app-color-picker>
+
+    <app-font-size-picker
+      [editor]="editor()"
+      [fontSizes]="fontSizes"
+      [currentFontSize]="getCurrentFontSize()"
+      (fontSizeSelected)="setFontSize($event)"
+    ></app-font-size-picker>
+
+    <div class="toolbar-separator"></div>
+
+    <!-- Image Upload -->
+    <app-image-upload [editor]="editor()"></app-image-upload>
+
+    <div class="toolbar-separator"></div>
+  </div>
+
   <!-- Heading & List Group -->
   <div class="toolbar-group">
     <select
