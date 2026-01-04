@@ -1,0 +1,21 @@
+{
+    "name": "ng-editor-e2e",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "projectType": "application",
+    "sourceRoot": "apps/ng-editor-e2e/src",
+    "tags": [],
+    "targets": {
+        "e2e": {
+            "executor": "@nx/playwright:playwright",
+            "outputs": [
+                "{workspaceRoot}/playwright-report"
+            ],
+            "options": {
+                "config": "{projectRoot}/playwright.config.ts"
+            }
+        }
+    },
+    "implicitDependencies": [
+        "ng-editor"
+    ]
+}
