@@ -94,65 +94,16 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    try {
-      // Determine initial content
-      let initialContent = this.initialContent();
-      const documentId = this.documentId();
-      if (!initialContent && documentId) {
-        this.loadDocumentFromStorage(documentId);
-        return;
-      }
-
-      initialContent = initialContent || createEmptyDocument();
-
-      // Create editor instance
-      const editor = new Editor({
-        element: this.editorElement.nativeElement,
-        extensions: getEditorExtensions(),
-        content: initialContent,
-        autofocus: this.autofocus() ? 'start' : false,
-        editable: this.editable(),
-        editorProps: {
-          ...getEditorProps(),
-          attributes: {
-            ...getEditorProps().attributes,
-            ...getEditorAriaAttributes(this.editable()),
-          },
-          handleKeyDown: (view, event) => this.handleKeyDown(view, event),
-        },
-        onUpdate: ({ editor }) => {
-          this.onEditorUpdate(editor);
-        },
-        onFocus: () => {
-          this.editorFocus.emit();
-        },
-        onBlur: () => {
-          this.editorBlur.emit();
-        },
-      });
-
-      // Set both properties
-      this.editor = editor;
-      this.editorSignal.set(editor);
-
-      // Attach to state service
-      this.editorStateService.attachEditor(editor);
-
-      // Register selectionUpdate event listener to trigger toolbar state refresh
-      editor.on('selectionUpdate', () => {
-        // Trigger change detection - toolbar will be notified via signals
-      });
-
-      // Update initial character and word count
-      this.updateCharacterAndWordCount();
-
-      this.isInitialized.set(true);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to initialize editor';
-      this.error.set(message);
-      console.error('Editor initialization error:', error);
+    // Determine initial content
+    let initialContent = this.initialContent();
+    const documentId = this.documentId();
+    if (!initialContent && documentId) {
+      this.loadDocumentFromStorage(documentId);
+      return;
     }
+
+    initialContent = initialContent || createEmptyDocument();
+    this.createEditorInstance(initialContent);
   }
 
   /**
@@ -198,50 +149,57 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Update character count signal
+   * Update character count signal (deprecated - use updateCharacterAndWordCount instead)
+   * @deprecated This method is inconsistent. Use updateCharacterAndWordCount() instead.
    */
   private updateCharacterCount(): void {
     if (!this.editor) return;
 
-    const count = this.editor.storage.characterCount?.words?.() || 0;
-    this.characterCount.set(count);
-    this.characterCountChange.emit(count);
+    // Use the proper character counting method instead
+    this.updateCharacterAndWordCount();
   }
 
   /**
-   * Auto-save document to storage
+   * Auto-save document to storage with debouncing
+   * @param content - The document content to save
    */
   private autoSave(content: EditorDocument): void {
     // Debounce with simple flag (production: use RxJS debounceTime)
     if (this.isSaving()) return;
 
+    const docId = this.documentId();
+    if (!docId) {
+      console.warn('Auto-save called without documentId');
+      return;
+    }
+
     this.isSaving.set(true);
 
-    const docId = this.documentId();
-    if (docId) {
-      const doc: EditorDocument = {
-        ...content,
-        id: docId,
-        metadata: {
-          ...content.metadata,
-          updatedAt: new Date(),
-        },
-      };
+    const doc: EditorDocument = {
+      ...content,
+      id: docId,
+      metadata: {
+        ...content.metadata,
+        updatedAt: new Date(),
+      },
+    };
 
-      this.storageService
-        .saveDocument(doc)
-        .then(() => {
-          this.isSaving.set(false);
-        })
-        .catch((error) => {
-          this.error.set(`Auto-save failed: ${error.message}`);
-          this.isSaving.set(false);
-        });
-    }
+    this.storageService
+      .saveDocument(doc)
+      .then(() => {
+        this.isSaving.set(false);
+      })
+      .catch((error) => {
+        this.error.set(
+          `Auto-save failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        );
+        this.isSaving.set(false);
+      });
   }
 
   /**
-   * Load document from storage
+   * Load document from storage and initialize editor
+   * @param id - The document ID to load
    */
   private loadDocumentFromStorage(id: string): void {
     this.storageService
@@ -252,11 +210,16 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
           this.initializeEditorWithContent(doc);
         } else {
           // Document not found, initialize with empty document
+          console.warn(
+            `Document ${id} not found, initializing with empty document`,
+          );
           this.initializeEditorWithContent(createEmptyDocument());
         }
       })
       .catch((error) => {
-        console.error(`Failed to load document: ${error.message}`);
+        const message =
+          error instanceof Error ? error.message : 'Unknown error';
+        console.error(`Failed to load document ${id}: ${message}`);
         // Initialize with empty on error
         this.initializeEditorWithContent(createEmptyDocument());
       });
@@ -271,12 +234,19 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
+    this.createEditorInstance(doc);
+  }
+
+  /**
+   * Create and configure editor instance (DRY principle)
+   * Extracted common logic from initializeEditor and initializeEditorWithContent
+   */
+  private createEditorInstance(content: EditorDocument): void {
     try {
-      // Create editor instance with specific content
       const editor = new Editor({
-        element: this.editorElement.nativeElement,
+        element: this.editorElement!.nativeElement,
         extensions: getEditorExtensions(),
-        content: doc,
+        content,
         autofocus: this.autofocus() ? 'start' : false,
         editable: this.editable(),
         editorProps: {
@@ -324,9 +294,14 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Public method: Get current content
+   * @returns EditorDocument or null if editor is not initialized
    */
   getContent(): EditorDocument | null {
-    if (!this.editor) return null;
+    if (!this.editor) {
+      console.warn('Cannot get content: editor not initialized');
+      return null;
+    }
+
     const json = this.editor.getJSON() as any;
     return {
       ...json,
@@ -340,17 +315,27 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Public method: Get current content as HTML
+   * @returns HTML string or empty string if editor is not initialized
    */
   getHTML(): string {
-    if (!this.editor) return '';
+    if (!this.editor) {
+      console.warn('Cannot get HTML: editor not initialized');
+      return '';
+    }
+
     return this.editor.getHTML();
   }
 
   /**
    * Public method: Set editor content
+   * @param content - EditorDocument or any content compatible with Tiptap
+   * @param emitUpdate - Whether to emit content change event (default: true)
    */
   setContent(content: EditorDocument | any, emitUpdate = true): void {
-    if (!this.editor) return;
+    if (!this.editor) {
+      console.warn('Cannot set content: editor not initialized');
+      return;
+    }
 
     this.editor.commands.setContent(content);
 
@@ -360,19 +345,27 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Clear editor content
+   * Clear editor content and reset counts
    */
   clearContent(): void {
-    if (!this.editor) return;
+    if (!this.editor) {
+      console.warn('Cannot clear content: editor not initialized');
+      return;
+    }
+
     this.editor.commands.clearContent();
     this.updateCharacterAndWordCount();
   }
 
   /**
    * Public method: Focus editor
+   * @param position - Focus position: 'start', 'end', or undefined for default
    */
   focus(position?: 'start' | 'end'): void {
-    if (!this.editor) return;
+    if (!this.editor) {
+      console.warn('Cannot focus: editor not initialized');
+      return;
+    }
 
     if (position === 'start') {
       this.editor.commands.focus('start');
@@ -387,12 +380,17 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
    * Public method: Blur editor
    */
   blur(): void {
-    if (!this.editor) return;
+    if (!this.editor) {
+      console.warn('Cannot blur: editor not initialized');
+      return;
+    }
+
     this.editor.view.dom.blur();
   }
 
   /**
    * Public method: Get character count
+   * @returns Number of characters in the editor
    */
   getCharacterCount(): number {
     return this.characterCount();
@@ -400,20 +398,22 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Public method: Get word count
+   * @returns Number of words in the editor
    */
   getWordCount(): number {
     return this.wordCount();
   }
 
   /**
-   * Public method: Destroy editor
+   * Public method: Destroy editor and clean up resources
    */
   destroy(): void {
     this.destroyEditor();
   }
 
   /**
-   * Check if editor is ready
+   * Check if editor is ready for use
+   * @returns true if editor is initialized
    */
   isReady(): boolean {
     return this.isInitialized() && this.editor !== null;
@@ -422,13 +422,15 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   /**
    * Get editor instance (for advanced usage)
    * Use with caution as it exposes internal implementation
+   * @returns Editor instance or null
    */
   getEditor(): Editor | null {
     return this.editorSignal();
   }
 
   /**
-   * Handle toolbar command emission
+   * Handle toolbar command emission (for analytics and processing)
+   * @param command - The command name
    */
   onToolbarCommand(command: string): void {
     // Commands are handled by Tiptap chain directly in ToolbarComponent
@@ -436,13 +438,18 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Update character and word count
+   * Update character and word count from editor content
+   * Called after content changes
    */
   private updateCharacterAndWordCount(): void {
-    if (!this.editor) return;
+    if (!this.editor) {
+      console.warn('Cannot update counts: editor not initialized');
+      return;
+    }
+
+    const json = this.editor.getJSON() as any;
 
     // Character count (including spaces)
-    const json = this.editor.getJSON() as any;
     const charCount = this.countCharacters(json);
     this.characterCount.set(charCount);
 
@@ -454,17 +461,21 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Count characters in content
+   * Count total characters in content node (recursive)
+   * @param node - The editor node to count characters in
+   * @returns Total character count
    */
   private countCharacters(node: any): number {
     if (!node) return 0;
 
     let count = 0;
 
+    // Count text in text nodes
     if (node.type === 'text' && node.text) {
       count += node.text.length;
     }
 
+    // Recursively count in child nodes
     if (node.content && Array.isArray(node.content)) {
       count += node.content.reduce(
         (sum: number, child: any) => sum + this.countCharacters(child),
@@ -476,28 +487,36 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Count words in content
+   * Count total words in content node
+   * Uses space-separated word detection
+   * @param node - The editor node to count words in
+   * @returns Total word count
    */
   private countWords(node: any): number {
     const text = this.extractText(node);
     if (!text) return 0;
 
+    // Split by whitespace and filter empty strings
     const words = text.trim().split(/\s+/);
     return words.filter((w: string) => w.length > 0).length;
   }
 
   /**
-   * Extract plain text from content
+   * Extract plain text from content node (recursive)
+   * @param node - The editor node to extract text from
+   * @returns Plain text content
    */
   private extractText(node: any): string {
     if (!node) return '';
 
     let text = '';
 
+    // Extract text from text nodes
     if (node.type === 'text' && node.text) {
       text += node.text;
     }
 
+    // Recursively extract from child nodes
     if (node.content && Array.isArray(node.content)) {
       text += node.content
         .map((child: any) => this.extractText(child))
@@ -509,11 +528,14 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Handle keyboard shortcuts
-   * Ctrl/Cmd+B: Bold
-   * Ctrl/Cmd+I: Italic
-   * Ctrl/Cmd+U: Underline
-   * Ctrl/Cmd+Z: Undo
-   * Ctrl/Cmd+Shift+Z: Redo
+   * - Ctrl/Cmd+B: Bold
+   * - Ctrl/Cmd+I: Italic
+   * - Ctrl/Cmd+U: Underline
+   * - Ctrl/Cmd+Z: Undo
+   * - Ctrl/Cmd+Shift+Z: Redo
+   * @param view - The ProseMirror EditorView
+   * @param event - The keyboard event
+   * @returns true if the event was handled
    */
   private handleKeyDown(view: EditorView, event: KeyboardEvent): boolean {
     if (!this.editor) return false;
@@ -556,6 +578,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Handle drag over event
+   * @param event - The drag event
    */
   onDragOver(event: DragEvent): void {
     event.preventDefault();
@@ -565,6 +588,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Handle drag leave event
+   * @param event - The drag event
    */
   onDragLeave(event: DragEvent): void {
     event.preventDefault();
@@ -573,6 +597,8 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Handle drop event for images
+   * Validates and inserts dropped images into editor
+   * @param event - The drag event
    */
   async onDrop(event: DragEvent): Promise<void> {
     event.preventDefault();
@@ -593,6 +619,8 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Handle paste event for images
+   * Extracts images from clipboard and inserts them
+   * @param event - The clipboard event
    */
   async onPaste(event: ClipboardEvent): Promise<void> {
     const items = event.clipboardData?.items;
@@ -611,26 +639,32 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Insert image from file
+   * Validates format and size before processing
+   * @param file - The image file to insert
    */
   private async insertImage(file: File): Promise<void> {
-    if (!this.editor) return;
+    if (!this.editor) {
+      console.warn('Cannot insert image: editor not initialized');
+      return;
+    }
 
     try {
-      // Validate
+      // Validate format
       if (!this.imageHandlerService.validateFormat(file.type)) {
         this.error.set('不支援的圖片格式');
         return;
       }
 
+      // Validate size
       if (!this.imageHandlerService.validateSize(file.size)) {
         this.error.set('圖片大小超過 5MB');
         return;
       }
 
-      // Process
+      // Process image
       const imageData = await this.imageHandlerService.processImage(file);
 
-      // Insert
+      // Insert into editor
       this.editor
         .chain()
         .focus()
