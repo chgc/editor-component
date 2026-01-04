@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { CommandProps } from '@tiptap/core';
-import { FontSize } from './font-size.extension';
+import { FontSizeExtension } from './font-size.extension';
 
 describe('FontSize extension', () => {
   it('renders and parses fontSize attribute', () => {
-    const attrs = FontSize.config.addGlobalAttributes?.call({
-      name: FontSize.name,
-      options: FontSize.options,
-      storage: FontSize.storage as any,
+    const attrs = FontSizeExtension.config.addGlobalAttributes?.call({
+      name: FontSizeExtension.name,
+      options: FontSizeExtension.options,
+      storage: FontSizeExtension.storage as any,
       extensions: [],
-      parent: FontSize.parent?.config.addGlobalAttributes,
+      parent: FontSizeExtension.parent?.config.addGlobalAttributes,
     } as any);
     const fontSizeAttr = attrs?.[0]?.attributes?.['fontSize'];
     if (!fontSizeAttr || !fontSizeAttr.renderHTML || !fontSizeAttr.parseHTML) {
@@ -29,13 +29,13 @@ describe('FontSize extension', () => {
   });
 
   it('sets and unsets font size via commands', () => {
-    const commands = FontSize.config.addCommands?.call({
-      name: FontSize.name,
-      options: FontSize.options,
-      storage: FontSize.storage as any,
+    const commands = FontSizeExtension.config.addCommands?.call({
+      name: FontSizeExtension.name,
+      options: FontSizeExtension.options,
+      storage: FontSizeExtension.storage as any,
       editor: {} as any,
       type: null,
-      parent: FontSize.parent?.config.addCommands,
+      parent: FontSizeExtension.parent?.config.addCommands,
     } as any);
 
     const chain = {

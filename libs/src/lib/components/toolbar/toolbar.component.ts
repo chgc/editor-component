@@ -98,6 +98,7 @@ export class ToolbarComponent {
   readonly headingLevels: HeadingLevel[] = [1, 2, 3];
 
   private readonly destroyRef = inject(DestroyRef);
+  private lastSelection: { from: number; to: number } | null = null;
 
   constructor() {
     // Setup editor event listeners
@@ -124,6 +125,14 @@ export class ToolbarComponent {
     untracked(() => {
       const ed = this.editor();
       if (!ed) return;
+
+      // Save current selection for later use
+      if (ed.state?.selection) {
+        this.lastSelection = {
+          from: ed.state.selection.from,
+          to: ed.state.selection.to,
+        };
+      }
 
       this.updateFormattingState(ed);
       this.updateTextStyleState(ed);
@@ -238,10 +247,16 @@ export class ToolbarComponent {
       return;
     }
 
-    this.executeCommand(
-      (ed) => ed.chain().focus().setColor(color).run(),
-      TOOLBAR_COMMANDS.COLOR(color),
-    );
+    const ed = this.editor();
+    if (!ed || !ed.isEditable) return;
+
+    // Use saved selection if available (handles case when focus moved to color picker)
+    if (this.lastSelection) {
+      ed.chain().focus().setTextSelection(this.lastSelection).setColor(color).run();
+    } else {
+      ed.chain().focus().setColor(color).run();
+    }
+    this.commandExecuted.emit(TOOLBAR_COMMANDS.COLOR(color));
   }
 
   private isValidColor(color: string): boolean {
@@ -260,10 +275,27 @@ export class ToolbarComponent {
         return;
       }
 
-      ed.chain().focus().setFontSize(size).run();
+      // Use saved selection if available (handles case when focus moved to select element)
+      if (this.lastSelection) {
+        ed.chain()
+          .focus()
+          .setTextSelection(this.lastSelection)
+          .setFontSize(size)
+          .run();
+      } else {
+        ed.chain().focus().setFontSize(size).run();
+      }
       this.commandExecuted.emit(TOOLBAR_COMMANDS.FONT_SIZE(size));
     } else {
-      ed.chain().focus().unsetFontSize().run();
+      if (this.lastSelection) {
+        ed.chain()
+          .focus()
+          .setTextSelection(this.lastSelection)
+          .unsetFontSize()
+          .run();
+      } else {
+        ed.chain().focus().unsetFontSize().run();
+      }
       this.commandExecuted.emit(TOOLBAR_COMMANDS.FONT_SIZE_DEFAULT);
     }
   }
