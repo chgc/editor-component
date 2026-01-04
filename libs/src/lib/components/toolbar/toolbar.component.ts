@@ -105,7 +105,7 @@ export class ToolbarComponent {
     effect((onCleanup) => {
       const ed = this.editor();
       if (ed) {
-        const updateState = () => this.updateToolbarState();
+        const updateState = () => this.updateToolbarState(ed);
         ed.on('selectionUpdate', updateState);
         ed.on('update', updateState);
         updateState();
@@ -121,11 +121,8 @@ export class ToolbarComponent {
   /**
    * Update all toolbar button states based on current editor state
    */
-  private updateToolbarState(): void {
+  private updateToolbarState(ed: Editor): void {
     untracked(() => {
-      const ed = this.editor();
-      if (!ed) return;
-
       // Save current selection for later use
       if (ed.state?.selection) {
         this.lastSelection = {
@@ -252,7 +249,11 @@ export class ToolbarComponent {
 
     // Use saved selection if available (handles case when focus moved to color picker)
     if (this.lastSelection) {
-      ed.chain().focus().setTextSelection(this.lastSelection).setColor(color).run();
+      ed.chain()
+        .focus()
+        .setTextSelection(this.lastSelection)
+        .setColor(color)
+        .run();
     } else {
       ed.chain().focus().setColor(color).run();
     }

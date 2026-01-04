@@ -34,23 +34,25 @@
   ></div>
 
   <!-- Status bar -->
-  <div class="editor-status-bar" *ngIf="isInitialized()">
-    <span class="character-count">
-      字元: <strong>{{ characterCount() }}</strong>
-      @if (maxCharacters()) {
-        / {{ maxCharacters() }}
-      }
-    </span>
-
-    <span class="word-count">
-      字數: <strong>{{ wordCount() }}</strong>
-    </span>
-
-    @if (isSaving()) {
-      <span class="save-indicator">
-        <span class="spinner"></span>
-        正在保存...
+  @if (isInitialized()) {
+    <div class="editor-status-bar">
+      <span class="character-count">
+        字元: <strong>{{ characterCount() }}</strong>
+        @if (maxCharacters()) {
+          / {{ maxCharacters() }}
+        }
       </span>
-    }
-  </div>
+
+      <span class="word-count">
+        字數: <strong>{{ wordCount() }}</strong>
+      </span>
+
+      @if (isSaving()) {
+        <span class="save-indicator">
+          <span class="spinner"></span>
+          正在保存...
+        </span>
+      }
+    </div>
+  }
 </div>
