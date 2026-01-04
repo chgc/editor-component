@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { EditorComponent } from './components/editor/editor.component';
-import { EditorDocument } from './models';
+import { EditorComponent, EditorDocument } from '@ng-editor/editor';
 
 @Component({
   imports: [EditorComponent, RouterModule],
