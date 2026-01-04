@@ -21,6 +21,5 @@ export * from './lib/utils';
 // Services
 export * from './lib/services';
 
-// Components (when ready)
-// export * from './lib/editor/editor';
-// export * from './lib/toolbar/toolbar';
+// Components
+export * from './lib/components';
